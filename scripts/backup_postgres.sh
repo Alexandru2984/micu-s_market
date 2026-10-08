@@ -4,19 +4,23 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/micu_market}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
+ENV_FILE="${ENV_FILE:-$ROOT_DIR/.env}"
 
 cd "$ROOT_DIR"
 source scripts/lib_security.sh
-check_env_file_permissions .env
 
-if [[ ! -f .env ]]; then
-  echo ".env is missing in $ROOT_DIR" >&2
-  exit 1
+# systemd injects /etc/micu-market/backup.env before dropping privileges. Keep
+# the local .env fallback only for explicit development use.
+if [[ -z "${DB_NAME:-}" || -z "${DB_USER:-}" || -z "${DB_PASS:-}" ]]; then
+  if [[ ! -r "$ENV_FILE" ]]; then
+    echo "Database configuration is missing and $ENV_FILE is not readable." >&2
+    exit 1
+  fi
+  check_env_file_permissions "$ENV_FILE"
+  set -a
+  source "$ENV_FILE"
+  set +a
 fi
-
-set -a
-source .env
-set +a
 
 : "${DB_NAME:?DB_NAME is required}"
 : "${DB_USER:?DB_USER is required}"
@@ -35,6 +39,9 @@ PGPASSWORD="$DB_PASS" pg_dump \
   --port "$DB_PORT" \
   --username "$DB_USER" \
   --format custom \
+  --compress 9 \
+  --no-owner \
+  --no-privileges \
   --file "$out" \
   "$DB_NAME"
 

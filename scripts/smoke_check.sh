@@ -3,9 +3,19 @@ set -euo pipefail
 
 BASE_URL="${1:-${APP_BASE_URL:-http://127.0.0.1:8000}}"
 BASE_URL="${BASE_URL%/}"
+SMOKE_HOST_HEADER="${SMOKE_HOST_HEADER:-}"
+SMOKE_FORWARDED_PROTO="${SMOKE_FORWARDED_PROTO:-}"
 RESPONSE_FILE="$(mktemp)"
 HEADER_FILE="$(mktemp)"
 trap 'rm -f "$RESPONSE_FILE" "$HEADER_FILE"' EXIT
+
+CURL_ARGS=(-sS)
+if [[ -n "$SMOKE_HOST_HEADER" ]]; then
+  CURL_ARGS+=(-H "Host: $SMOKE_HOST_HEADER")
+fi
+if [[ -n "$SMOKE_FORWARDED_PROTO" ]]; then
+  CURL_ARGS+=(-H "X-Forwarded-Proto: $SMOKE_FORWARDED_PROTO")
+fi
 
 check_url() {
   local label="$1"
@@ -13,7 +23,7 @@ check_url() {
   local expected="${3:-200}"
   local status
 
-  status="$(curl -sS -D "$HEADER_FILE" -o "$RESPONSE_FILE" -w '%{http_code}' "$url")"
+  status="$(curl "${CURL_ARGS[@]}" -D "$HEADER_FILE" -o "$RESPONSE_FILE" -w '%{http_code}' "$url")"
   if [[ "$status" != "$expected" ]]; then
     echo "FAIL $label: expected $expected, got $status" >&2
     cat "$RESPONSE_FILE" >&2 || true
@@ -28,7 +38,7 @@ check_header() {
   local header="$3"
   local expected_fragment="$4"
 
-  curl -sS -D "$HEADER_FILE" -o "$RESPONSE_FILE" "$url" >/dev/null
+  curl "${CURL_ARGS[@]}" -D "$HEADER_FILE" -o "$RESPONSE_FILE" "$url" >/dev/null
   if ! awk -v header="$header" -v expected="$expected_fragment" '
     BEGIN { found = 0 }
     {

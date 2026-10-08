@@ -19,28 +19,20 @@ Use this endpoint from uptime monitoring and internal deployment checks. It veri
 
 ## PostgreSQL backup
 
-Create a backup directory owned by the deploy user:
+Backups run as the dedicated service account and read only the split backup
+configuration (database plus off-site storage credentials):
 
 ```bash
-sudo install -d -o micu -g micu -m 750 /var/backups/micu_market
-```
-
-Use the bundled script:
-
-```bash
-/home/micu/Micu_market/scripts/backup_postgres.sh
-```
-
-Cron:
-
-```cron
-15 2 * * * BACKUP_DIR=/var/backups/micu_market /home/micu/Micu_market/scripts/backup_postgres.sh >/var/log/micu_market/backup.log 2>&1
+sudo install -d -o micumarket -g micumarket -m 700 /var/backups/micu_market
+sudo systemctl start micu-market-backup.service
+sudo systemctl status micu-market-backup.service --no-pager
 ```
 
 Restore drill:
 
 ```bash
-scripts/verify_postgres_backup.sh /var/backups/micu_market/<backup>.dump
+sudo /opt/micu-market/current/scripts/verify_postgres_backup.sh \
+  /var/backups/micu_market/<backup>.dump
 ```
 
 ## Logs
@@ -55,7 +47,7 @@ journalctl -u micu-market --since "1 hour ago"
 If file logging is enabled with `DJANGO_LOG_TO_FILE=True`, create the directory first and configure logrotate:
 
 ```bash
-sudo install -d -o www-data -g adm -m 750 /var/log/micu_market
+sudo install -d -o micumarket -g www-data -m 750 /var/log/micu_market
 ```
 
 ```text
@@ -74,8 +66,8 @@ sudo install -d -o www-data -g adm -m 750 /var/log/micu_market
 ```bash
 cd /home/micu/Micu_market
 git pull --ff-only
-RUN_DOCTOR=0 scripts/preflight_release.sh
-APP_BASE_URL=https://market.micutu.com scripts/deploy_release.sh
+scripts/preflight_release.sh
+scripts/deploy_release.sh
 ```
 
 Smoke checks only:
@@ -94,47 +86,68 @@ BASE_URL=https://market.micutu.com SEARCH_TERM=telefon LISTING_SLUG=slug-real sc
 
 Default thresholds fail the run if page p95 is above 800ms, API p95 is above 500ms, or the HTTP error rate reaches 1%.
 
-External service checks only:
+The deploy always archives committed `HEAD`; local tracked or untracked changes
+are reported and excluded. It builds a versioned virtualenv under
+`/opt/micu-market/releases/`, runs production checks and migrations, publishes
+the root-owned release with an atomic symlink, and restores the prior symlink if
+the local health or smoke check fails.
+
+External service checks for the active release:
 
 ```bash
-venv/bin/python manage.py doctor --settings=Micu_market.settings_production
+sudo systemctl start micu-market-jobs.service
 ```
 
 To verify SMTP delivery explicitly, pass a real inbox:
 
 ```bash
-venv/bin/python manage.py doctor --settings=Micu_market.settings_production --send-test-email you@example.com
+sudo systemctl start micu-market-notification-emails.service
 ```
 
-Rollback to a previous ref:
+Rollback to a previous immutable release:
 
 ```bash
-ROLLBACK_CONFIRM=1 APP_BASE_URL=https://market.micutu.com scripts/rollback_release.sh <commit-or-tag>
+sudo readlink -f /opt/micu-market/current
+sudo find /opt/micu-market/releases -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
+ROLLBACK_CONFIRM=1 scripts/rollback_release.sh <release-id>
 ```
 
-By default rollback creates a PostgreSQL backup, skips migrations, restarts the service, and runs smoke checks. Set `RUN_MIGRATE=1` only after checking that the target code and database migrations are compatible.
+Rollback never reverses database migrations. Create and verify a backup first,
+then select a release whose code is compatible with the current schema.
 
 ## systemd service
 
-Install or refresh the service unit:
+First-time runtime isolation:
 
 ```bash
-sudo cp /home/micu/Micu_market/deploy/systemd/micu-market.service /etc/systemd/system/micu-market.service
+sudo useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin micumarket
+sudo install -d -o root -g root -m 755 /opt/micu-market/releases
+sudo install -d -o root -g root -m 700 /etc/micu-market
+sudo install -d -o micumarket -g www-data -m 750 /var/lib/micu-market/media
+sudo install -d -o micumarket -g micumarket -m 700 /var/backups/micu_market
+sudo install -o root -g root -m 600 app.env /etc/micu-market/app.env
+sudo install -o root -g root -m 600 migrate.env /etc/micu-market/migrate.env
+sudo install -o root -g root -m 600 backup.env /etc/micu-market/backup.env
+sudo install -o root -g root -m 644 deploy/systemd/micu-market.service /etc/systemd/system/micu-market.service
 sudo systemctl daemon-reload
 sudo systemctl enable micu-market
-sudo systemctl restart micu-market
-sudo systemctl status micu-market --no-pager
+scripts/deploy_release.sh
 ```
 
-The service reads `/home/micu/Micu_market/.env` and starts Gunicorn through the project virtualenv.
+`app.env` contains only runtime Django, database, SMTP, and media credentials.
+`migrate.env` has the migration database credential. `backup.env` contains only
+the runtime database credential and R2 backup credential. All three must remain
+`root:root 0600`; the checkout `.env` is never read in production. The service
+cannot see `/home`, cannot read `/etc/micu-market`, sees `/opt/micu-market`
+read-only, and may write only its media and optional log state.
 
 Install scheduled operations:
 
 ```bash
-sudo cp /home/micu/Micu_market/deploy/systemd/micu-market-backup.* /etc/systemd/system/
-sudo cp /home/micu/Micu_market/deploy/systemd/micu-market-notification-emails.* /etc/systemd/system/
-sudo cp /home/micu/Micu_market/deploy/systemd/micu-market-media-cleanup.* /etc/systemd/system/
-sudo cp /home/micu/Micu_market/deploy/systemd/micu-market-jobs.* /etc/systemd/system/
+sudo install -o root -g root -m 644 deploy/systemd/micu-market-backup.* /etc/systemd/system/
+sudo install -o root -g root -m 644 deploy/systemd/micu-market-notification-emails.* /etc/systemd/system/
+sudo install -o root -g root -m 644 deploy/systemd/micu-market-media-cleanup.* /etc/systemd/system/
+sudo install -o root -g root -m 644 deploy/systemd/micu-market-jobs.* /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now micu-market-backup.timer
 sudo systemctl enable --now micu-market-notification-emails.timer
@@ -168,12 +181,11 @@ sudo systemctl status mailcow-delivery-check.service --no-pager
 
 The delivery check fails when the Mailcow egress iptables rule is missing, the Postfix queue grows beyond `MAILCOW_QUEUE_MAX_MESSAGES` (default `20`), the deferred queue grows beyond `MAILCOW_DEFERRED_MAX_MESSAGES` (default `5`), or the Postfix container cannot receive a `220` SMTP banner from the configured probe host.
 
-Queue a background job manually:
+Queue and execute background work manually through the hardened unit:
 
 ```bash
-venv/bin/python manage.py enqueue_periodic_jobs --settings=Micu_market.settings_production
-venv/bin/python manage.py enqueue_job notifications.send_pending_emails --payload '{"limit": 200}' --settings=Micu_market.settings_production
-venv/bin/python manage.py run_jobs --limit 10 --settings=Micu_market.settings_production
+sudo systemctl start micu-market-jobs.service
+sudo journalctl -u micu-market-jobs.service -n 50 --no-pager
 ```
 
 ## Nginx vhost

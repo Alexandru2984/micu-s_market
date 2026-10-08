@@ -1,27 +1,68 @@
 [Unit]
 Description=Micu Market Gunicorn service
-After=network.target postgresql.service redis-server.service
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
 
 [Service]
 Type=simple
-User=micu
+User=micumarket
 Group=www-data
-UMask=0007
-WorkingDirectory=/home/micu/Micu_market
-EnvironmentFile=/home/micu/Micu_market/.env
+UMask=0027
+WorkingDirectory=/opt/micu-market/current
+EnvironmentFile=/etc/micu-market/app.env
 Environment=DJANGO_SETTINGS_MODULE=Micu_market.settings_production
-ExecStartPre=/bin/rm -f /home/micu/Micu_market/gunicorn.sock
-ExecStart=/home/micu/Micu_market/venv/bin/gunicorn -c /home/micu/Micu_market/gunicorn.conf.py Micu_market.asgi:application
+Environment=GUNICORN_BIND=127.0.0.1:18082
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/micu-market/current/venv/bin/gunicorn -c /opt/micu-market/current/gunicorn.conf.py Micu_market.asgi:application
 ExecReload=/bin/kill -HUP $MAINPID
-Restart=always
+Restart=on-failure
 RestartSec=5
 TimeoutStopSec=30
 KillSignal=SIGTERM
+KillMode=mixed
 
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=full
-ReadWritePaths=/home/micu/Micu_market/media /home/micu/Micu_market/staticfiles /var/log/micu_market
+PrivateDevices=true
+PrivateMounts=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+ReadOnlyPaths=/opt/micu-market
+ReadWritePaths=/var/lib/micu-market/media /var/log/micu_market
+InaccessiblePaths=/etc/micu-market
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SocketBindDeny=any
+SocketBindAllow=ipv4:tcp:18082
+CapabilityBoundingSet=
+AmbientCapabilities=
+StateDirectory=micu-market
+StateDirectoryMode=0750
+LogsDirectory=micu_market
+LogsDirectoryMode=0750
+TasksMax=256
+LimitNOFILE=8192
+LimitCORE=0
+MemoryHigh=768M
+MemoryMax=1G
 
 [Install]
 WantedBy=multi-user.target
