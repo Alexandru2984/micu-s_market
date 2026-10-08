@@ -49,6 +49,7 @@ run_django() {
     source "$config"
     set +a
     export DJANGO_SETTINGS_MODULE=Micu_market.settings_production
+    export STATIC_ROOT="$(dirname "$manage")/staticfiles"
     export PYTHONDONTWRITEBYTECODE=1
     export PYTHONUNBUFFERED=1
     exec "$python" "$manage" "$@"
