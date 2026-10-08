@@ -23,7 +23,7 @@ Backups run as the dedicated service account and read only the split backup
 configuration (database plus off-site storage credentials):
 
 ```bash
-sudo install -d -o micumarket -g micumarket -m 700 /var/backups/micu_market
+sudo install -d -o micumarket-backup -g micumarket-backup -m 700 /var/backups/micu_market
 sudo systemctl start micu-market-backup.service
 sudo systemctl status micu-market-backup.service --no-pager
 ```
@@ -121,10 +121,11 @@ First-time runtime isolation:
 
 ```bash
 sudo useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin micumarket
+sudo useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin micumarket-backup
 sudo install -d -o root -g root -m 755 /opt/micu-market/releases
 sudo install -d -o root -g root -m 700 /etc/micu-market
 sudo install -d -o micumarket -g www-data -m 750 /var/lib/micu-market/media
-sudo install -d -o micumarket -g micumarket -m 700 /var/backups/micu_market
+sudo install -d -o micumarket-backup -g micumarket-backup -m 700 /var/backups/micu_market
 sudo install -o root -g root -m 600 app.env /etc/micu-market/app.env
 sudo install -o root -g root -m 600 migrate.env /etc/micu-market/migrate.env
 sudo install -o root -g root -m 600 backup.env /etc/micu-market/backup.env
@@ -140,6 +141,10 @@ the runtime database credential and R2 backup credential. All three must remain
 `root:root 0600`; the checkout `.env` is never read in production. The service
 cannot see `/home`, cannot read `/etc/micu-market`, sees `/opt/micu-market`
 read-only, and may write only its media and optional log state.
+
+The backup unit uses the separate `micumarket-backup` identity. The web process
+therefore cannot read local dumps or inspect the backup process environment for
+the off-site R2 credential.
 
 Install scheduled operations:
 
