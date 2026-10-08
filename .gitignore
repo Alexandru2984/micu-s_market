@@ -22,6 +22,7 @@ backup_seed.json
 *.sql.gz
 *.dump
 backup_*
+!deploy/postgres/*.sql
 
 # Python cache
 __pycache__/

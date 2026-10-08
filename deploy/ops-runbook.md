@@ -146,6 +146,22 @@ The backup unit uses the separate `micumarket-backup` identity. The web process
 therefore cannot read local dumps or inspect the backup process environment for
 the off-site R2 credential.
 
+## PostgreSQL privilege model
+
+Production uses three login roles with unrelated generated passwords:
+
+- `micu_market_migrate` owns the database, tables and sequences and appears
+  only in root-owned `migrate.env`;
+- `micu_market_app` owns nothing and receives table DML plus sequence usage;
+- `micu_market_backup` owns nothing and receives read-only table/sequence
+  access through `backup.env`.
+
+All roles are non-superusers without `CREATEDB`, `CREATEROLE`, replication,
+bypass-RLS or role memberships. Routine deploys apply migrations with the owner
+role and then reapply `deploy/postgres/runtime-privileges.sql`, so new migration
+objects cannot silently remain inaccessible or over-granted. Never put the
+migration credential in `app.env` or `backup.env`.
+
 Install scheduled operations:
 
 ```bash

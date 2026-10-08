@@ -12,6 +12,10 @@ SERVICE_NAME="${SERVICE_NAME:-micu-market.service}"
 APP_HOST_NAME="${APP_HOST_NAME:-market.micutu.com}"
 RUN_MIGRATIONS="${RUN_MIGRATIONS:-1}"
 RUN_PUBLIC_SMOKE="${RUN_PUBLIC_SMOKE:-0}"
+DATABASE_NAME="${DATABASE_NAME:-micu_market}"
+MIGRATION_ROLE="${MIGRATION_ROLE:-micu_market_migrate}"
+RUNTIME_ROLE="${RUNTIME_ROLE:-micu_market_app}"
+BACKUP_ROLE="${BACKUP_ROLE:-micu_market_backup}"
 STAGED_LINK=""
 PREVIOUS=""
 
@@ -89,6 +93,13 @@ run_django "$APP_CONFIG" makemigrations --check --dry-run --settings=Micu_market
 if [[ "$RUN_MIGRATIONS" == "1" ]]; then
   run_django "$MIGRATION_CONFIG" migrate --noinput --settings=Micu_market.settings_production
 fi
+sudo -u postgres psql -X -v ON_ERROR_STOP=1 \
+  --dbname "$DATABASE_NAME" \
+  --variable="database_name=$DATABASE_NAME" \
+  --variable="migration_role=$MIGRATION_ROLE" \
+  --variable="runtime_role=$RUNTIME_ROLE" \
+  --variable="backup_role=$BACKUP_ROLE" \
+  --file "$release/deploy/postgres/runtime-privileges.sql"
 run_django "$APP_CONFIG" collectstatic --noinput --clear --settings=Micu_market.settings_production
 run_django "$APP_CONFIG" doctor --settings=Micu_market.settings_production
 sudo chown -R root:root "$release"
