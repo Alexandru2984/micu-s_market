@@ -6,10 +6,20 @@ from django.core.management import CommandError, call_command
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
+from Micu_market.settings import _should_load_dotenv
+
 from .checks import production_environment_checks
 from .views import bad_request_view, permission_denied_view, server_error_view
 
 _MANIFEST_STATIC_ROOT = tempfile.mkdtemp(prefix="mm-manifest-static-")
+
+
+class SettingsLoadingTests(TestCase):
+    def test_dotenv_is_disabled_outside_local_and_test_settings(self):
+        self.assertFalse(_should_load_dotenv("Micu_market.settings_production"))
+        self.assertFalse(_should_load_dotenv("Micu_market.settings_staging"))
+        self.assertTrue(_should_load_dotenv("Micu_market.settings"))
+        self.assertTrue(_should_load_dotenv("Micu_market.settings_test"))
 
 
 class ProjectUrlSecurityTests(TestCase):

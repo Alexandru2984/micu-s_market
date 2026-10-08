@@ -12,8 +12,21 @@ from dotenv import load_dotenv
 # ======================
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load variables from .env (placed next to manage.py)
-load_dotenv(BASE_DIR / ".env")
+_LOCAL_DOTENV_SETTINGS = frozenset({
+    "Micu_market.settings",
+    "Micu_market.settings_test",
+})
+
+
+def _should_load_dotenv(settings_module):
+    """Keep file-based secrets out of production and staging processes."""
+    return settings_module in _LOCAL_DOTENV_SETTINGS
+
+
+# Local development may use .env next to manage.py. Production and staging
+# receive their configuration exclusively from the process environment.
+if _should_load_dotenv(os.getenv("DJANGO_SETTINGS_MODULE", "Micu_market.settings")):
+    load_dotenv(BASE_DIR / ".env")
 
 # ======================
 # SECRET / DEBUG
