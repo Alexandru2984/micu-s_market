@@ -15,7 +15,7 @@ ALTER ROLE :"backup_role"
 REVOKE ALL ON DATABASE :"database_name" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"database_name" TO :"runtime_role", :"backup_role";
 
-REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
 REVOKE ALL ON SCHEMA public FROM :"runtime_role", :"backup_role";
 GRANT USAGE ON SCHEMA public TO :"runtime_role", :"backup_role";
 
