@@ -198,14 +198,18 @@ sudo journalctl -u micu-market-jobs.service -n 50 --no-pager
 Install or refresh the vhost after adjusting certificate paths in `deploy/nginx/micu-market.conf`:
 
 ```bash
-sudo cp /home/micu/Micu_market/deploy/nginx/micu-market-security-headers.conf /etc/nginx/snippets/micu-market-security-headers.conf
-sudo cp /home/micu/Micu_market/deploy/nginx/micu-market.conf /etc/nginx/sites-available/micu-market.conf
-sudo ln -sfn /etc/nginx/sites-available/micu-market.conf /etc/nginx/sites-enabled/micu-market.conf
-sudo nginx -t
-sudo systemctl reload nginx
+sudo install -o root -g root -m 644 deploy/nginx/micu-market-security-headers.conf /etc/nginx/snippets/micu-market-security-headers.conf
+sudo install -o root -g root -m 644 deploy/nginx/micu-market-rate-limit.conf /etc/nginx/conf.d/micu-market-rate-limit.conf
+sudo install -o root -g root -m 644 deploy/nginx/micu-market.conf /etc/nginx/sites-available/market.micutu.com
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Keep the market-specific security header snippet included by the vhost. If a child location adds its own `add_header`, include the same snippet inside that location too because Nginx does not reliably inherit parent `add_header` directives after a location defines its own headers.
+The vhost depends on `$from_cloudflare_origin` from the shared
+`/etc/nginx/conf.d/cloudflare-origin-guard.conf`; never duplicate or weaken that
+map. It rejects direct-origin requests, proxies only to `127.0.0.1:18082`, and
+uses the project rate-limit zones. Keep the market-specific security header
+snippet in every location that defines its own `add_header`, because those
+locations do not inherit the server-level headers.
 
 ## Email deliverability DNS
 
@@ -241,7 +245,7 @@ The initial MTA-STS policy is `mode: testing` with a one-day `max_age`. Move to 
 ## Cloudflare/origin checks
 
 - Cloudflare SSL/TLS mode: `Full (strict)`.
-- Origin should not be reachable directly from the public internet except through Cloudflare, if possible.
+- Direct origin requests must return 403; this is a deployment gate, not an optional control.
 - Nginx must return 404 for `/media/chat/private/`.
 - The public Nginx listener must overwrite `X-Forwarded-Proto` with `$scheme`.
 - `DJANGO_USE_X_FORWARDED_PROTO=True` and `DJANGO_TRUSTED_PROXY_CHAIN_CONFIGURED=True` should stay enabled only while the proxy chain is verified.
