@@ -1,3 +1,4 @@
+import ipaddress
 import logging
 
 from django.conf import settings
@@ -9,16 +10,37 @@ logger = logging.getLogger("audit")
 User = get_user_model()
 
 
+def _valid_ip(value):
+    if not value:
+        return None
+    candidate = str(value).strip()
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        return None
+
+
 def get_client_ip(request):
-    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded_for and getattr(settings, "TRUSTED_PROXY_CHAIN_CONFIGURED", False):
-        return forwarded_for.split(",", 1)[0].strip()
-    return request.META.get("REMOTE_ADDR")
+    """Return the client IP address for audit purposes.
+
+    ``X-Forwarded-For`` is NOT used: its left-most entry is fully controlled
+    by the client (Cloudflare and nginx only append to it), so it is trivially
+    spoofable. When the proxy chain is trusted, nginx overwrites ``X-Real-IP``
+    with the verified visitor address (after the Cloudflare real-IP module has
+    run) and :class:`Micu_market.security.ClientIPMiddleware` copies it into
+    ``REMOTE_ADDR``. Anything that isn't a syntactically valid IP is dropped.
+    """
+    if getattr(settings, "TRUSTED_PROXY_CHAIN_CONFIGURED", False):
+        real_ip = _valid_ip(request.META.get("HTTP_X_REAL_IP"))
+        if real_ip:
+            return real_ip
+    return _valid_ip(request.META.get("REMOTE_ADDR"))
 
 
 def audit_log(event_type, request=None, actor=None, obj=None, metadata=None):
-    if request is not None and actor is None and getattr(request, "user", None).is_authenticated:
-        actor = request.user
+    request_user = getattr(request, "user", None) if request is not None else None
+    if actor is None and request_user is not None and request_user.is_authenticated:
+        actor = request_user
 
     object_type = ""
     object_id = ""

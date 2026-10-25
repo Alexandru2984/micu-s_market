@@ -1,81 +1,38 @@
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
+from django.views.generic import RedirectView
 from django_ratelimit.decorators import ratelimit
 
 from audit.utils import audit_log
 from listings.models import Listing
 
-from .forms import CustomAuthenticationForm, CustomUserCreationForm, UserProfileForm, UserReportForm
+from .forms import UserProfileForm, UserReportForm
 from .models import UserProfile, UserReport
 
 User = get_user_model()
 
-@ratelimit(key='ip', rate=settings.AUTH_REGISTER_RATE, method='POST', block=True)
-@sensitive_post_parameters('password1', 'password2')
-def register_view(request):
-    """Register a new user"""
-    if request.user.is_authenticated:
-        return redirect('listings:home')
-    
-    if request.method == 'POST':
-        form = CustomUserCreationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            username = form.cleaned_data.get('username')
-            messages.success(request, f'Contul pentru {username} a fost creat cu succes! Te poți autentifica acum.')
-            return redirect('accounts:login')
-    else:
-        form = CustomUserCreationForm()
-    
-    return render(request, 'account/signup.html', {'form': form})
+class _AllauthRedirectView(RedirectView):
+    """Legacy ``/accounts/custom/*`` auth endpoints.
 
-@ratelimit(key='ip', rate=settings.AUTH_LOGIN_IP_RATE, method='POST', block=True)
-@ratelimit(key='post:username', rate=settings.AUTH_LOGIN_USER_RATE, method='POST', block=True)
-@sensitive_post_parameters('password')
-def login_view(request):
-    """Authenticate a user"""
-    if request.user.is_authenticated:
-        return redirect('listings:home')
-    
-    if request.method == 'POST':
-        form = CustomAuthenticationForm(request, data=request.POST)
-        if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                login(request, user)
-                next_url = request.GET.get('next')
-                if not url_has_allowed_host_and_scheme(
-                    url=next_url,
-                    allowed_hosts={request.get_host()},
-                    require_https=request.is_secure(),
-                ):
-                    next_url = reverse('listings:home')
-                messages.success(request, f'Bine ai venit, {user.get_full_name() or user.username}!')
-                audit_log("auth.login", request=request, actor=user)
-                return redirect(next_url)
-    else:
-        form = CustomAuthenticationForm()
-    
-    return render(request, 'account/login.html', {'form': form})
+    Authentication is handled exclusively by django-allauth so that mandatory
+    email verification, MFA (TOTP) challenges and allauth's rate limits can
+    never be bypassed. The old URLs only redirect (keeping the query string,
+    e.g. ``?next=``) to their allauth counterparts.
+    """
 
-@require_POST
-def logout_view(request):
-    """Log the user out — accepts POST only to prevent CSRF force-logout"""
-    actor = request.user if request.user.is_authenticated else None
-    audit_log("auth.logout", request=request, actor=actor)
-    logout(request)
-    messages.info(request, 'Te-ai deconectat cu succes!')
-    return redirect('listings:home')
+    permanent = False
+    query_string = True
+
+
+login_redirect_view = _AllauthRedirectView.as_view(pattern_name='account_login')
+register_redirect_view = _AllauthRedirectView.as_view(pattern_name='account_signup')
+logout_redirect_view = _AllauthRedirectView.as_view(pattern_name='account_logout')
+
 
 @login_required
 def profile_view(request):

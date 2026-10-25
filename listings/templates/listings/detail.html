@@ -117,7 +117,7 @@
                             <i class="fas fa-edit"></i> {% trans "Editează anunțul" %}
                         </a>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                        <a href="{% url 'account_login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">
                             <i class="fas fa-envelope"></i> {% trans "Trimite mesaj" %}
                         </a>
                     {% endif %}
@@ -151,7 +151,7 @@
                             </form>
                         </details>
                     {% elif not user.is_authenticated %}
-                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="report-login">
+                        <a href="{% url 'account_login' %}?next={{ request.path|urlencode }}" class="report-login">
                             <i class="fas fa-flag"></i> {% trans "Autentifică-te pentru a raporta anunțul" %}
                         </a>
                     {% endif %}

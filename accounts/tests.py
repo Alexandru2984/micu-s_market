@@ -3,8 +3,11 @@ Tests for the authentication and profiles system
 """
 from io import BytesIO
 
+from allauth.account.models import EmailAddress
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.shortcuts import resolve_url
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image as PilImage
@@ -24,7 +27,7 @@ def create_test_avatar(filename='avatar.jpg', size=(900, 900), color=(0, 128, 25
 
 
 class AuthViewsTestCase(TestCase):
-    """Tests for login, logout, register"""
+    """Authentication goes exclusively through django-allauth."""
 
     def setUp(self):
         self.client = Client()
@@ -33,46 +36,78 @@ class AuthViewsTestCase(TestCase):
             email='test@example.com',
             password='SecurePass123!'
         )
+        EmailAddress.objects.create(user=self.user, email=self.user.email, verified=True, primary=True)
 
-    def test_login_view_get(self):
-        """The login page loads correctly"""
-        response = self.client.get(reverse('accounts:login'))
-        self.assertIn(response.status_code, [200, 301, 302])
+    def test_settings_login_url_points_to_allauth(self):
+        self.assertEqual(resolve_url(settings.LOGIN_URL), reverse('account_login'))
 
-    def test_login_authenticated_redirect(self):
-        """An authenticated user is redirected away from login"""
-        self.client.login(username='testuser', password='SecurePass123!')
-        response = self.client.get(reverse('accounts:login'))
+    def test_legacy_login_redirects_to_allauth_preserving_next(self):
+        response = self.client.get(reverse('accounts:login') + '?next=/favorites/')
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('account_login') + '?next=/favorites/')
 
-    def test_login_rejects_external_next_url(self):
-        """Login does not redirect to external domains via next"""
+    def test_legacy_login_post_does_not_authenticate(self):
+        """The old custom login must not log anybody in (MFA/email bypass)."""
         response = self.client.post(
-            reverse('accounts:login') + '?next=https://evil.example/phish',
+            reverse('accounts:login'),
             {'username': 'testuser', 'password': 'SecurePass123!'},
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse('listings:home'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_legacy_register_redirects_and_creates_nothing(self):
+        before = User.objects.count()
+        response = self.client.post(
+            reverse('accounts:register'),
+            {
+                'username': 'bypass',
+                'email': 'bypass@example.com',
+                'password1': 'StrongPass123!',
+                'password2': 'StrongPass123!',
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('account_signup'))
+        self.assertEqual(User.objects.count(), before)
+
+    def test_login_view_get(self):
+        response = self.client.get(reverse('account_login'))
+        self.assertEqual(response.status_code, 200)
+
+    def test_allauth_login_rejects_external_next_url(self):
+        response = self.client.post(
+            reverse('account_login') + '?next=https://evil.example/phish',
+            {'login': 'test@example.com', 'password': 'SecurePass123!'},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn('evil.example', response.url)
+
+    def test_unverified_email_cannot_log_in(self):
+        unverified = User.objects.create_user(
+            username='unverified', email='unverified@example.com', password='SecurePass123!'
+        )
+        EmailAddress.objects.create(user=unverified, email=unverified.email, verified=False, primary=True)
+        self.client.post(
+            reverse('account_login'),
+            {'login': 'unverified@example.com', 'password': 'SecurePass123!'},
+        )
+        self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_logout_requires_post(self):
-        """Custom logout accepts POST ONLY, not GET (CSRF force-logout protection)"""
+        """GET on logout must NOT log the user out (CSRF force-logout protection)."""
         self.client.login(username='testuser', password='SecurePass123!')
-
-        # A GET on logout must NOT log the user out
-        response = self.client.get(reverse('accounts:logout'))
-        # It must return 405 (Method Not Allowed)
-        self.assertEqual(response.status_code, 405)
+        self.client.get(reverse('account_logout'))
+        self.assertIn('_auth_user_id', self.client.session)
 
     def test_logout_post_works(self):
-        """Logout via POST works correctly"""
         self.client.login(username='testuser', password='SecurePass123!')
-        response = self.client.post(reverse('accounts:logout'))
+        response = self.client.post(reverse('account_logout'))
         self.assertEqual(response.status_code, 302)
+        self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_register_view_get(self):
-        """The registration page loads"""
-        response = self.client.get(reverse('accounts:register'))
-        self.assertIn(response.status_code, [200, 301, 302])
+        response = self.client.get(reverse('account_signup'))
+        self.assertEqual(response.status_code, 200)
 
     def test_register_form_rejects_duplicate_email(self):
         form = CustomUserCreationForm(
