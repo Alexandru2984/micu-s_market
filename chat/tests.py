@@ -10,6 +10,7 @@ from io import BytesIO
 
 from asgiref.sync import async_to_sync
 from asgiref.testing import ApplicationCommunicator
+from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
@@ -182,6 +183,35 @@ class ChatConversationTestCase(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+        self.assertEqual(Message.objects.count(), 0)
+
+    def test_send_message_to_closed_conversation_rejected(self):
+        conv = Conversation.objects.create(listing=self.listing, is_active=False)
+        conv.participants.add(self.buyer, self.seller)
+
+        self.client.login(username='buyer', password='BuyerPass123!')
+        response = self.client.post(
+            reverse('chat:send_message', kwargs={'conversation_pk': conv.pk}),
+            {'content': 'Salut'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Message.objects.count(), 0)
+
+    def test_send_message_to_deactivated_user_rejected(self):
+        conv = Conversation.objects.create(listing=self.listing)
+        conv.participants.add(self.buyer, self.seller)
+        User.objects.filter(pk=self.seller.pk).update(is_active=False)
+
+        self.client.login(username='buyer', password='BuyerPass123!')
+        response = self.client.post(
+            reverse('chat:send_message', kwargs={'conversation_pk': conv.pk}),
+            {'content': 'Salut'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(Message.objects.count(), 0)
 
     def test_send_message_creates_receiver_notification(self):
@@ -467,3 +497,66 @@ class ChatConsumerTestCase(TransactionTestCase):
         self.assertEqual(limited, {"type": "error", "code": "rate_limited"})
         self.assertTrue(Message.objects.filter(conversation=self.conv, content="primul mesaj").exists())
         self.assertFalse(Message.objects.filter(conversation=self.conv, content="al doilea mesaj").exists())
+
+    def _send_and_collect(self, comm, payload, wanted_types=("error", "message")):
+        async def collect():
+            await comm.send_input({"type": "websocket.receive", "text": json.dumps(payload)})
+            events = []
+            for _ in range(5):
+                try:
+                    out = await comm.receive_output(timeout=2)
+                except Exception:
+                    break
+                events.append(out)
+                if out.get("type") == "websocket.close":
+                    break
+            return events
+        return collect()
+
+    def test_closed_conversation_is_rejected_on_connect(self):
+        Conversation.objects.filter(pk=self.conv.pk).update(is_active=False)
+
+        async def run():
+            return await self._connect(self._communicator(self.buyer))
+        self.assertFalse(async_to_sync(run)())
+
+    def test_user_deactivated_while_connected_cannot_send(self):
+        async def run():
+            comm = self._communicator(self.buyer)
+            self.assertTrue(await self._connect(comm))
+            await database_sync_to_async(
+                lambda: User.objects.filter(pk=self.buyer.pk).update(is_active=False)
+            )()
+            return await self._send_and_collect(comm, {"type": "message", "content": "dupa ban"})
+
+        events = async_to_sync(run)()
+        self.assertIn("websocket.close", [e.get("type") for e in events])
+        close = next(e for e in events if e.get("type") == "websocket.close")
+        self.assertEqual(close.get("code"), 4403)
+        self.assertFalse(Message.objects.filter(content="dupa ban").exists())
+
+    def test_conversation_closed_while_connected_cannot_send(self):
+        async def run():
+            comm = self._communicator(self.buyer)
+            self.assertTrue(await self._connect(comm))
+            await database_sync_to_async(
+                lambda: Conversation.objects.filter(pk=self.conv.pk).update(is_active=False)
+            )()
+            return await self._send_and_collect(comm, {"type": "message", "content": "conv inchisa"})
+
+        events = async_to_sync(run)()
+        self.assertIn("websocket.close", [e.get("type") for e in events])
+        self.assertFalse(Message.objects.filter(content="conv inchisa").exists())
+
+    def test_oversized_and_malformed_frames_are_ignored(self):
+        async def run():
+            comm = self._communicator(self.buyer)
+            self.assertTrue(await self._connect(comm))
+            for text in ("x" * (20 * 1024), "[1, 2]", json.dumps({"type": "message", "content": 123})):
+                await comm.send_input({"type": "websocket.receive", "text": text})
+            nothing = await comm.receive_nothing(timeout=0.5)
+            await self._close(comm)
+            return nothing
+
+        self.assertTrue(async_to_sync(run)())
+        self.assertFalse(Message.objects.filter(conversation=self.conv).exists())

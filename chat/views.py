@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -101,29 +102,34 @@ def start_conversation_view(request, listing_slug):
             messages.error(request, "Nu poți începe o conversație cu tine însuți.")
             return redirect('listings:detail', slug=listing_slug)
         
-        # Check if a conversation already exists
-        existing_conversation = Conversation.objects.filter(
-            listing=listing,
-            participants=request.user
-        ).filter(participants=listing.owner).first()
-        
-        if existing_conversation:
-            messages.info(request, "Conversația există deja!")
-            return redirect('chat:conversation', pk=existing_conversation.pk)
-        
-        # Create the new conversation
-        conversation = Conversation.objects.create(listing=listing)
-        conversation.participants.add(request.user, listing.owner)
-        
-        # Automatic welcome message
-        welcome_message = f"Salut! Sunt interesat de anunțul tău '{listing.title}'."
-        Message.objects.create(
-            conversation=conversation,
-            sender=request.user,
-            receiver=listing.owner,
-            content=welcome_message
-        )
-        
+        with transaction.atomic():
+            # Lock the listing row so two concurrent requests (double click,
+            # two tabs) can't both create a conversation for the same pair.
+            Listing.objects.select_for_update().filter(pk=listing.pk).first()
+
+            # Check if a conversation already exists
+            existing_conversation = Conversation.objects.filter(
+                listing=listing,
+                participants=request.user
+            ).filter(participants=listing.owner).first()
+
+            if existing_conversation:
+                messages.info(request, "Conversația există deja!")
+                return redirect('chat:conversation', pk=existing_conversation.pk)
+
+            # Create the new conversation
+            conversation = Conversation.objects.create(listing=listing)
+            conversation.participants.add(request.user, listing.owner)
+
+            # Automatic welcome message
+            welcome_message = f"Salut! Sunt interesat de anunțul tău '{listing.title}'."
+            Message.objects.create(
+                conversation=conversation,
+                sender=request.user,
+                receiver=listing.owner,
+                content=welcome_message
+            )
+
         messages.success(request, f"Conversația despre '{listing.title}' a fost începută cu succes!")
         return redirect('chat:conversation', pk=conversation.pk)
         
@@ -141,9 +147,11 @@ def send_message_view(request, conversation_pk):
     conversation = get_object_or_404(
         Conversation,
         pk=conversation_pk,
-        participants=request.user
+        participants=request.user,
     )
-    
+    if not conversation.is_active:
+        return JsonResponse({'error': 'Conversația a fost închisă.'}, status=403)
+
     content = request.POST.get('content', '').strip()
     if not content:
         return JsonResponse({'error': 'Mesajul nu poate fi gol.'}, status=400)
@@ -152,7 +160,9 @@ def send_message_view(request, conversation_pk):
     
     # Determine the recipient
     receiver = conversation.get_other_participant(request.user)
-    
+    if receiver is None or not receiver.is_active:
+        return JsonResponse({'error': 'Destinatarul nu mai este disponibil.'}, status=403)
+
     # Create the message
     message = Message.objects.create(
         conversation=conversation,
