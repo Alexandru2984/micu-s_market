@@ -1,6 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.files.uploadedfile import UploadedFile
+
+from Micu_market.images import validate_uploaded_image
 
 from .models import UserProfile, UserReport
 
@@ -160,27 +163,10 @@ class UserProfileForm(forms.ModelForm):
 
     def clean_avatar(self):
         avatar = self.cleaned_data.get('avatar')
-        if avatar:
-            # Check the file size (max 5MB)
-            if avatar.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Imaginea nu poate fi mai mare de 5MB.')
-
-            # Check the extension
-            valid_extensions = ['jpg', 'jpeg', 'png', 'webp']
-            ext = avatar.name.rsplit('.', 1)[-1].lower() if '.' in avatar.name else ''
-            if ext not in valid_extensions:
-                raise forms.ValidationError('Doar fişierele JPG, PNG şi WebP sunt acceptate.')
-
-            # Check the real file content with Pillow
-            try:
-                from PIL import Image as PilImage
-                avatar.seek(0)
-                img = PilImage.open(avatar)
-                img.verify()
-                avatar.seek(0)
-            except Exception as exc:
-                raise forms.ValidationError('Fişierul nu este o imagine validă.') from exc
-        
+        # Only new uploads: size, extension, real decoded format (JPEG/PNG/WebP),
+        # extension/format consistency and pixel-count limits.
+        if avatar and isinstance(avatar, UploadedFile):
+            validate_uploaded_image(avatar)
         return avatar
 
     def clean_email(self):

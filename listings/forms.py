@@ -1,8 +1,10 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from django.forms import modelformset_factory
 
 from categories.models import Category
+from Micu_market.images import validate_uploaded_image
 
 from .models import Listing, ListingImage, ListingReport
 
@@ -113,27 +115,12 @@ class ListingImageForm(forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
-        if image:
-            # Check the file size (max 5MB)
-            if image.size > 5 * 1024 * 1024:
-                raise ValidationError('Imaginea nu poate fi mai mare de 5MB.')
-            
-            # Check the file extension
-            valid_extensions = ['jpg', 'jpeg', 'png', 'webp']
-            ext = image.name.rsplit('.', 1)[-1].lower() if '.' in image.name else ''
-            if ext not in valid_extensions:
-                raise ValidationError('Doar fişierele JPG, PNG şi WebP sunt acceptate.')
-            
-            # Check the real file content with Pillow (prevents rename malware.php -> malware.jpg)
-            try:
-                from PIL import Image as PilImage
-                image.seek(0)
-                img = PilImage.open(image)
-                img.verify()  # verify() detects corrupt or fake files
-                image.seek(0)  # reset the cursor after verify()
-            except Exception as exc:
-                raise ValidationError('Fişierul nu este o imagine validă.') from exc
-        
+        # Only new uploads need validation; existing stored images were
+        # validated and re-encoded when they were uploaded.
+        if image and isinstance(image, UploadedFile):
+            # Size, extension, real decoded format (JPEG/PNG/WebP only),
+            # extension/format consistency and pixel-count limits.
+            validate_uploaded_image(image)
         return image
 
 

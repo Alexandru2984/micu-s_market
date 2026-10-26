@@ -4,9 +4,13 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.storage import FileSystemStorage
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import get_valid_filename
+
+from Micu_market.images import delete_stored_file
 
 User = get_user_model()
 
@@ -122,3 +126,9 @@ class MessageAttachment(models.Model):
             else:
                 self.file_type = 'other'
         super().save(*args, **kwargs)
+
+
+@receiver(post_delete, sender=MessageAttachment, dispatch_uid="message_attachment_delete_file")
+def delete_message_attachment_file(sender, instance, **kwargs):
+    if instance.file:
+        delete_stored_file(instance.file.storage, instance.file.name)

@@ -1,11 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.db import models
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
 
-from Micu_market.images import optimize_image_field
+from Micu_market.images import delete_stored_file, is_new_upload, optimize_image_field
 
 User = get_user_model()
 
@@ -51,13 +51,26 @@ class UserProfile(models.Model):
         return f"Profil - {self.user.username}"
     
     def save(self, *args, **kwargs):
+        new_avatar = is_new_upload(self.avatar)
+        previous_avatar = None
+        update_fields = kwargs.get("update_fields")
+        if self.pk and (update_fields is None or "avatar" in update_fields):
+            previous_avatar = (
+                type(self).objects.filter(pk=self.pk).values_list("avatar", flat=True).first()
+            )
+
         super().save(*args, **kwargs)
 
-        if self.avatar:
+        if new_avatar:
             optimized_name = optimize_image_field(self.avatar, (300, 300), quality=90)
             if optimized_name and optimized_name != self.avatar.name:
                 self.avatar.name = optimized_name
                 type(self).objects.filter(pk=self.pk).update(avatar=optimized_name)
+
+        current_name = self.avatar.name if self.avatar else ""
+        if previous_avatar and previous_avatar != current_name:
+            # Avatar replaced or cleared: don't leave orphaned files on disk.
+            delete_stored_file(self._meta.get_field("avatar").storage, previous_avatar)
     
     def get_absolute_url(self):
         return reverse('accounts:profile', kwargs={'username': self.user.username})
@@ -195,3 +208,9 @@ class UserStrike(models.Model):
 
     def __str__(self):
         return f"Strike pentru {self.user.username}: {self.reason}"
+
+
+@receiver(post_delete, sender=UserProfile, dispatch_uid="user_profile_delete_avatar")
+def delete_user_profile_avatar(sender, instance, **kwargs):
+    if instance.avatar:
+        delete_stored_file(instance.avatar.storage, instance.avatar.name)

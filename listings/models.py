@@ -1,10 +1,12 @@
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
-from Micu_market.images import optimize_image_field
+from Micu_market.images import delete_stored_file, is_new_upload, optimize_image_field
 
 User = get_user_model()
 
@@ -122,13 +124,23 @@ class ListingImage(models.Model):
         return f"Imagine pentru {self.listing.title}"
     
     def save(self, *args, **kwargs):
+        new_image = is_new_upload(self.image)
+        previous_image = None
+        update_fields = kwargs.get("update_fields")
+        if self.pk and (update_fields is None or "image" in update_fields):
+            previous_image = type(self).objects.filter(pk=self.pk).values_list("image", flat=True).first()
+
         super().save(*args, **kwargs)
 
-        if self.image:
+        if new_image:
             optimized_name = optimize_image_field(self.image, (800, 800), quality=85)
             if optimized_name and optimized_name != self.image.name:
                 self.image.name = optimized_name
                 type(self).objects.filter(pk=self.pk).update(image=optimized_name)
+
+        current_name = self.image.name if self.image else ""
+        if previous_image and previous_image != current_name:
+            delete_stored_file(self._meta.get_field("image").storage, previous_image)
 
 
 class ListingTransaction(models.Model):
@@ -246,3 +258,10 @@ class ListingReport(models.Model):
     @property
     def is_active(self):
         return self.status in {"pending", "reviewed"}
+
+
+@receiver(post_delete, sender=ListingImage, dispatch_uid="listing_image_delete_file")
+def delete_listing_image_file(sender, instance, **kwargs):
+    """Remove the image from storage when its row is deleted (incl. cascades)."""
+    if instance.image:
+        delete_stored_file(instance.image.storage, instance.image.name)

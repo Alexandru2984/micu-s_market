@@ -1,5 +1,6 @@
 import zipfile
 
+from django.conf import settings
 from PIL import Image as PilImage
 
 MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024
@@ -72,12 +73,28 @@ def is_allowed_chat_attachment(uploaded_file):
     return False
 
 
+IMAGE_EXTENSION_FORMATS = {
+    "jpg": "JPEG",
+    "jpeg": "JPEG",
+    "png": "PNG",
+    "gif": "GIF",
+    "webp": "WEBP",
+}
+
+
 def _is_valid_image(uploaded_file):
+    """Decoded image format must match the extension (no polyglots/renames)."""
+    expected_format = IMAGE_EXTENSION_FORMATS.get(get_extension(uploaded_file))
     try:
         uploaded_file.seek(0)
-        image = PilImage.open(uploaded_file)
-        image.verify()
-        return True
+        with PilImage.open(uploaded_file) as image:
+            image_format = (image.format or "").upper()
+            width, height = image.size
+            image.verify()
+        if image_format != expected_format:
+            return False
+        max_pixels = getattr(settings, "PILLOW_MAX_IMAGE_PIXELS", 25_000_000)
+        return 0 < width * height <= max_pixels
     except Exception:
         return False
     finally:
