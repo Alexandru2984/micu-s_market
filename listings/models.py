@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 from django.utils.text import slugify
 
 from Micu_market.images import delete_stored_file, is_new_upload, optimize_image_field
@@ -76,15 +77,39 @@ class Listing(models.Model):
         return self.title
     
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title)
-            # Ensure slug uniqueness, excluding the current instance
-            original_slug = self.slug
-            counter = 1
-            while Listing.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
-                self.slug = f"{original_slug}-{counter}"
-                counter += 1
-        super().save(*args, **kwargs)
+        if self.slug:
+            super().save(*args, **kwargs)
+            return
+
+        base_slug = self._base_slug()
+        self.slug = base_slug
+        counter = 1
+        while Listing.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+            self.slug = self._with_suffix(base_slug, str(counter))
+            counter += 1
+
+        # The exists() check above is not atomic: two concurrent saves of the
+        # same title can pick the same slug. Retry with a random suffix if the
+        # unique constraint fires.
+        for attempt in range(5):
+            try:
+                with transaction.atomic():
+                    super().save(*args, **kwargs)
+                return
+            except IntegrityError:
+                if attempt == 4 or not Listing.objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
+                    raise
+                self.slug = self._with_suffix(base_slug, get_random_string(6, "abcdefghijkmnpqrstuvwxyz23456789"))
+
+    def _base_slug(self):
+        max_length = self._meta.get_field("slug").max_length
+        # Titles made only of emoji/symbols slugify to "" — never store an
+        # empty slug (it would break URLs and collide with every such title).
+        return (slugify(self.title) or "anunt")[: max_length - 8].strip("-") or "anunt"
+
+    @staticmethod
+    def _with_suffix(base_slug, suffix):
+        return f"{base_slug}-{suffix}"
     
     def get_absolute_url(self):
         return reverse('listings:detail', kwargs={'slug': self.slug})

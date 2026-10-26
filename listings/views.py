@@ -8,6 +8,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -221,18 +222,25 @@ def report_listing_view(request, slug):
         messages.error(request, "Nu poți raporta propriul anunț.")
         return redirect('listings:detail', slug=listing.slug)
 
-    active_report_exists = ListingReport.objects.filter(
-        listing=listing,
-        reporter=request.user,
-        status__in=["pending", "reviewed"],
-    ).exists()
-    if active_report_exists:
-        messages.info(request, "Ai deja un raport activ pentru acest anunț.")
+    form = ListingReportForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Raportul nu a putut fi trimis. Verifică motivul selectat.")
         return redirect('listings:detail', slug=listing.slug)
 
-    form = ListingReportForm(request.POST)
     listing_hidden = False
-    if form.is_valid():
+    with transaction.atomic():
+        # Serialise reports per listing: prevents duplicate active reports from
+        # the same user (double submit) and makes the auto-hide count exact.
+        listing = Listing.objects.select_for_update().get(pk=listing.pk)
+        active_report_exists = ListingReport.objects.filter(
+            listing=listing,
+            reporter=request.user,
+            status__in=["pending", "reviewed"],
+        ).exists()
+        if active_report_exists:
+            messages.info(request, "Ai deja un raport activ pentru acest anunț.")
+            return redirect('listings:detail', slug=listing.slug)
+
         report = form.save(commit=False)
         report.listing = listing
         report.reporter = request.user
@@ -255,9 +263,7 @@ def report_listing_view(request, slug):
                 related_object_id=listing.pk,
                 action_url=listing.get_absolute_url(),
             )
-        messages.success(request, "Raportul a fost trimis către moderare.")
-    else:
-        messages.error(request, "Raportul nu a putut fi trimis. Verifică motivul selectat.")
+    messages.success(request, "Raportul a fost trimis către moderare.")
 
     if listing_hidden:
         return redirect('listings:list')
@@ -394,19 +400,32 @@ def listing_mark_sold_view(request, slug):
 
         sold_price = _parse_price_filter(request.POST.get('sold_price'))
 
-        listing.status = 'sold'
-        listing.save(update_fields=['status', 'updated_at'])
-        transaction = ListingTransaction.objects.create(
-            listing=listing,
-            seller=request.user,
-            buyer=buyer,
-            sold_price=sold_price,
-        )
+        with transaction.atomic():
+            # Lock and re-check: a double submit must not create a second
+            # ListingTransaction (OneToOne -> IntegrityError / 500).
+            locked = (
+                Listing.objects.select_for_update()
+                .filter(pk=listing.pk, owner=request.user, status__in=["active", "reserved"])
+                .first()
+            )
+            if locked is None or ListingTransaction.objects.filter(listing=listing).exists():
+                messages.info(request, "Anunțul este deja marcat ca vândut.")
+                return redirect('listings:my_listings')
+
+            locked.status = 'sold'
+            locked.save(update_fields=['status', 'updated_at'])
+            listing.status = 'sold'
+            sale = ListingTransaction.objects.create(
+                listing=locked,
+                seller=request.user,
+                buyer=buyer,
+                sold_price=sold_price,
+            )
         audit_log(
             "listing.mark_sold",
             request=request,
             obj=listing,
-            metadata={"transaction_id": transaction.pk, "buyer_id": buyer.pk if buyer else None},
+            metadata={"transaction_id": sale.pk, "buyer_id": buyer.pk if buyer else None},
         )
         if hasattr(request.user, 'profile'):
             request.user.profile.update_statistics()

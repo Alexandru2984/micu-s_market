@@ -529,3 +529,69 @@ class MarkSoldTestCase(TestCase):
         self.client.post(self.url, {'buyer': ''})
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 404)
+
+    def test_stale_double_submit_does_not_create_second_transaction(self):
+        """A second POST that already passed the initial lookup must not 500."""
+        from unittest import mock
+
+        from listings import views as listing_views
+
+        self.client.login(username='ms-seller', password='SellerPass123!')
+        self.client.post(self.url, {'buyer': ''})
+        self.assertEqual(ListingTransaction.objects.filter(listing=self.listing).count(), 1)
+
+        # Simulate the race: the outer lookup still sees the listing as active.
+        stale = Listing.objects.get(pk=self.listing.pk)
+        stale.status = 'active'
+        with mock.patch.object(listing_views, 'get_object_or_404', return_value=stale):
+            response = self.client.post(self.url, {'buyer': ''})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ListingTransaction.objects.filter(listing=self.listing).count(), 1)
+
+
+class ListingSlugTestCase(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='sluggy', email='slug@example.com', password='SlugPass123!')
+        self.category = Category.objects.create(name='Slug', slug='slug', is_active=True)
+
+    def _create(self, title):
+        return Listing.objects.create(
+            title=title, description='d', price=1, owner=self.user, category=self.category, city='Iasi'
+        )
+
+    def test_symbol_only_title_gets_fallback_slug(self):
+        first = self._create('🔥🔥🔥')
+        second = self._create('★★★')
+        self.assertEqual(first.slug, 'anunt')
+        self.assertEqual(second.slug, 'anunt-1')
+
+    def test_duplicate_titles_get_unique_slugs(self):
+        slugs = {self._create('Bicicleta copii').slug for _ in range(3)}
+        self.assertEqual(slugs, {'bicicleta-copii', 'bicicleta-copii-1', 'bicicleta-copii-2'})
+
+    def test_slug_collision_at_insert_time_is_retried(self):
+        """If another request grabs the slug between check and insert, retry."""
+        from unittest import mock
+
+        self._create('Masina de spalat')
+        real_filter = Listing.objects.filter
+        calls = {'n': 0}
+
+        def racing_filter(*args, **kwargs):
+            # First uniqueness check pretends the slug is free (stale read).
+            if kwargs.get('slug') == 'masina-de-spalat' and calls['n'] == 0:
+                calls['n'] += 1
+                return Listing.objects.none()
+            return real_filter(*args, **kwargs)
+
+        with mock.patch.object(Listing.objects, 'filter', side_effect=racing_filter):
+            listing = self._create('Masina de spalat')
+
+        self.assertTrue(listing.pk)
+        self.assertNotEqual(listing.slug, 'masina-de-spalat')
+        self.assertTrue(listing.slug.startswith('masina-de-spalat-'))
+
+    def test_very_long_title_slug_fits_field(self):
+        listing = self._create('a' * 200)
+        self.assertLessEqual(len(listing.slug), Listing._meta.get_field('slug').max_length)
