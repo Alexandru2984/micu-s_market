@@ -1,3 +1,4 @@
+from allauth.account.decorators import secure_admin_login
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -7,6 +8,9 @@ from django.urls import include, path
 from api.v1 import api as api_v1
 from Micu_market.sitemaps import SITEMAPS
 from pages.views import healthcheck_view, manifest_view, offline_view, robots_txt, service_worker_view
+
+# Keep admin authentication in allauth's email verification, rate-limit and MFA flow.
+admin.site.login = secure_admin_login(admin.site.login)
 
 urlpatterns = [
     path("healthz", healthcheck_view, name="healthcheck"),

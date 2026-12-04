@@ -71,13 +71,28 @@ def promotion_webhook_view(request):
     except (UnicodeDecodeError, json.JSONDecodeError):
         return JsonResponse({"error": "invalid_json"}, status=400)
 
-    event_id = str(payload.get("event_id", "")).strip()
-    order_id = payload.get("order_id")
-    payment_status = str(payload.get("status", "")).strip().lower()
-    provider = str(payload.get("provider") or "generic").strip()[:50] or "generic"
-    external_reference = str(payload.get("external_reference", "")).strip()
+    if not isinstance(payload, dict):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
 
-    if not event_id or not order_id or payment_status not in {"paid", "cancelled"}:
+    event_id = payload.get("event_id", "")
+    order_id = payload.get("order_id")
+    payment_status = payload.get("status", "")
+    provider = payload.get("provider") or "generic"
+    external_reference = payload.get("external_reference", "")
+    text_fields = ((event_id, 120), (payment_status, 20), (provider, 50), (external_reference, 120))
+    if any(not isinstance(value, str) or len(value) > limit for value, limit in text_fields):
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    event_id = event_id.strip()
+    payment_status = payment_status.strip().lower()
+    provider = provider.strip() or "generic"
+    external_reference = external_reference.strip()
+    if isinstance(order_id, bool) or not isinstance(order_id, (str, int)) or len(str(order_id)) > 19:
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    try:
+        order_id = int(order_id)
+    except ValueError:
+        return JsonResponse({"error": "invalid_payload"}, status=400)
+    if not event_id or not 0 < order_id <= 2**63 - 1 or payment_status not in {"paid", "cancelled"}:
         return JsonResponse({"error": "invalid_payload"}, status=400)
 
     with transaction.atomic():

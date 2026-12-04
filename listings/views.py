@@ -1,6 +1,5 @@
 import hashlib
 import logging
-from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.contrib import messages
@@ -25,6 +24,7 @@ from .forms import ListingForm, ListingImageForm, ListingImageFormSet, ListingRe
 from .models import Listing, ListingReport, ListingTransaction
 from .moderation import apply_listing_risk_review
 from .search import apply_listing_search, order_search_results
+from .validation import parse_price_filter as _parse_price_filter
 
 logger = logging.getLogger(__name__)
 
@@ -39,15 +39,6 @@ def _listing_view_cache_key(request, listing_id):
         actor = f"anon:{actor_hash}"
     return f"listing:{listing_id}:viewed:{actor}"
 
-
-def _parse_price_filter(raw_value):
-    if raw_value in (None, ""):
-        return None
-    try:
-        value = Decimal(str(raw_value))
-    except (InvalidOperation, ValueError):
-        return None
-    return value if value >= 0 else None
 
 def home_view(request):
     """Homepage with recent listings and categories"""

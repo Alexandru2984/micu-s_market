@@ -1,37 +1,33 @@
 """Shared listing filtering for the legacy JSON views and the v1 API."""
-from decimal import Decimal, InvalidOperation
 
 from categories.models import Category
 from listings.models import Listing
 from listings.search import apply_listing_search, order_search_results
+from listings.validation import parse_price_filter
 
 VALID_SORTS = {"relevance", "-created_at", "created_at", "price", "-price", "title", "-title"}
 
 
 def _apply_decimal_filter(queryset, field_name, raw_value, lookup):
-    if raw_value in (None, ""):
-        return queryset
-    try:
-        value = Decimal(str(raw_value))
-    except (InvalidOperation, ValueError):
-        return queryset
-    if value < 0:
+    value = parse_price_filter(raw_value)
+    if value is None:
         return queryset
     return queryset.filter(**{f"{field_name}__{lookup}": value})
 
 
 def _resolve_category(raw_value):
-    if not raw_value:
+    if not raw_value or len(str(raw_value)) > 100:
         return None
     try:
         return Category.objects.get(slug=raw_value, is_active=True)
     except Category.DoesNotExist:
         pass
-    if str(raw_value).isdigit():
-        try:
-            return Category.objects.get(id=int(raw_value), is_active=True)
-        except Category.DoesNotExist:
-            pass
+    try:
+        category_id = int(raw_value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    if 0 < category_id <= 2**63 - 1:
+        return Category.objects.filter(id=category_id, is_active=True).first()
     return None
 
 

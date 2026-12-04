@@ -548,6 +548,82 @@ class ChatConsumerTestCase(TransactionTestCase):
         self.assertIn("websocket.close", [e.get("type") for e in events])
         self.assertFalse(Message.objects.filter(content="conv inchisa").exists())
 
+    def test_revoked_participant_cannot_receive_group_messages(self):
+        from channels.layers import get_channel_layer
+
+        from .broadcast import conversation_group
+
+        async def run():
+            comm = self._communicator(self.buyer)
+            self.assertTrue(await self._connect(comm))
+            await database_sync_to_async(self.conv.participants.remove)(self.buyer)
+            await get_channel_layer().group_send(conversation_group(self.conv.pk), {
+                "type": "chat.message", "message": {"content": "private after removal"},
+            })
+            event = await comm.receive_output(timeout=5)
+            await self._close(comm)
+            return event
+
+        event = async_to_sync(run)()
+        self.assertEqual(event, {"type": "websocket.close", "code": 4403})
+
+    def test_revoked_session_cannot_receive_new_messages(self):
+        from datetime import timedelta
+        from importlib import import_module
+
+        from channels.layers import get_channel_layer
+        from django.conf import settings
+        from django.contrib.sessions.models import Session
+        from django.utils import timezone
+
+        from .broadcast import conversation_group
+
+        for reason in ("logout", "expiry", "password_change"):
+            with self.subTest(reason=reason):
+                client = Client()
+                client.force_login(self.buyer)
+                key = client.session.session_key
+                store = import_module(settings.SESSION_ENGINE).SessionStore(session_key=key)
+
+                def revoke(reason=reason, key=key):
+                    if reason == "logout":
+                        Session.objects.filter(session_key=key).delete()
+                    elif reason == "expiry":
+                        Session.objects.filter(session_key=key).update(expire_date=timezone.now() - timedelta(seconds=1))
+                    else:
+                        self.buyer.set_password("Changed-regression-passphrase")
+                        self.buyer.save(update_fields=["password"])
+
+                async def run(store=store, revoke=revoke):
+                    comm = self._communicator(self.buyer)
+                    comm.scope["session"] = store
+                    self.assertTrue(await self._connect(comm))
+                    await database_sync_to_async(revoke)()
+                    await get_channel_layer().group_send(conversation_group(self.conv.pk), {
+                        "type": "chat.message", "message": {"content": "private after session revocation"},
+                    })
+                    event = await comm.receive_output(timeout=5)
+                    await self._close(comm)
+                    return event
+
+                self.assertEqual(async_to_sync(run)(), {"type": "websocket.close", "code": 4403})
+
+    def test_revoked_participant_cannot_send_typing_or_read_events(self):
+        async def run(event_type):
+            comm = self._communicator(self.buyer)
+            self.assertTrue(await self._connect(comm))
+            await database_sync_to_async(self.conv.participants.remove)(self.buyer)
+            await comm.send_input({"type": "websocket.receive", "text": json.dumps({"type": event_type})})
+            event = await comm.receive_output(timeout=2)
+            await self._close(comm)
+            await database_sync_to_async(self.conv.participants.add)(self.buyer)
+            return event
+
+        for event_type in ("typing", "read"):
+            with self.subTest(event_type=event_type):
+                event = async_to_sync(run)(event_type)
+                self.assertEqual(event, {"type": "websocket.close", "code": 4403})
+
     def test_oversized_and_malformed_frames_are_ignored(self):
         async def run():
             comm = self._communicator(self.buyer)

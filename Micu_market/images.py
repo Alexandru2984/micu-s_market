@@ -4,7 +4,7 @@ Every user supplied image goes through two steps:
 
 1. :func:`validate_uploaded_image` (form layer) – size, extension, real
    decoded format, extension/format consistency and pixel-count limits.
-2. :func:`optimize_image_field` (model layer, only for new uploads) – the image
+2. :func:`sanitize_image_upload` (model layer, only for new uploads) – the image
    is *always* decoded and re-encoded with Pillow. This applies the EXIF
    orientation and then drops every metadata block (EXIF incl. GPS position,
    camera serial numbers, XMP, ICC, comments) and anything appended to the file,
@@ -61,10 +61,17 @@ def validate_uploaded_image(
     max_pixels = getattr(settings, "PILLOW_MAX_IMAGE_PIXELS", 25_000_000)
     try:
         uploaded_file.seek(0)
-        with PilImage.open(uploaded_file) as image:
+        with PilImage.open(uploaded_file, formats=sorted(allowed_formats)) as image:
             image_format = (image.format or "").upper()
             width, height = image.size
+            if width < 1 or height < 1 or width * height > max_pixels:
+                raise ValidationError("Rezoluţia imaginii este prea mare.")
             image.verify()
+        uploaded_file.seek(0)
+        with PilImage.open(uploaded_file, formats=sorted(allowed_formats)) as image:
+            image.load()
+    except ValidationError:
+        raise
     except Exception as exc:
         raise ValidationError(INVALID_IMAGE_MESSAGE) from exc
     finally:
@@ -84,47 +91,35 @@ def is_new_upload(field_file):
     return bool(field_file) and not getattr(field_file, "_committed", True)
 
 
-def optimize_image_field(image_field, max_size, quality=85):
-    """Re-encode an ImageField through its storage backend.
+def sanitize_image_upload(uploaded_file, max_size, quality=85):
+    """Return a clean bitmap before a raw upload can reach public storage.
 
-    Always strips metadata (see module docstring) and downsizes to ``max_size``.
-    Returns the stored name (which may change if the extension had to be
-    normalised) or the original name if processing failed.
+    Decoding/encoding failures reject the upload. Storage failures are left to
+    Django's normal file-save path, without deleting a previous valid image.
     """
-    if not image_field or not image_field.name:
-        return None
-
-    storage = image_field.storage
-    name = image_field.name
-
+    validate_uploaded_image(uploaded_file)
     try:
-        with storage.open(name, "rb") as source:
-            with PilImage.open(source) as opened:
-                opened.seek(0)  # animated images: keep only the first frame
-                output_format = _normalise_output_format(opened.format)
-                image = ImageOps.exif_transpose(opened)
-                image.load()
-
+        uploaded_file.seek(0)
+        with PilImage.open(uploaded_file, formats=sorted(ALLOWED_IMAGE_FORMATS)) as opened:
+            output_format = _normalise_output_format(opened.format)
+            image = ImageOps.exif_transpose(opened)
+            image.load()
         image.thumbnail(max_size, PilImage.Resampling.LANCZOS)
-        image = _prepare_image_for_format(image, output_format)
-        # A fresh copy without .info means no EXIF/XMP/ICC/comments are written.
-        image = image.copy()
+        image = _prepare_image_for_format(image, output_format).copy()
         image.info = {}
-
         output = BytesIO()
-        save_options = {"optimize": True}
+        options = {"optimize": True}
         if output_format in {"JPEG", "WEBP"}:
-            save_options["quality"] = quality
+            options["quality"] = quality
         if output_format == "JPEG":
-            save_options["progressive"] = True
-        image.save(output, format=output_format, **save_options)
-
-        new_name = _name_for_format(name, output_format)
-        storage.delete(name)
-        return storage.save(new_name, ContentFile(output.getvalue()))
-    except Exception:
-        logger.exception("image_optimization_failed", extra={"image_name": name})
-        return name
+            options["progressive"] = True
+        image.save(output, format=output_format, **options)
+        basename = posixpath.basename(uploaded_file.name.replace("\\", "/"))
+        return ContentFile(output.getvalue(), name=_name_for_format(basename, output_format))
+    except Exception as exc:
+        raise ValidationError(INVALID_IMAGE_MESSAGE) from exc
+    finally:
+        uploaded_file.seek(0)
 
 
 def delete_stored_file(storage, name):

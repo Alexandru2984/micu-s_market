@@ -47,6 +47,7 @@ omit = [
     "Micu_market/settings*.py",
     "scripts/*",
     "*/tests.py",
+    "*/test_*.py",
     "populate_categories_script.py",
 ]
 

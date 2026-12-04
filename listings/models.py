@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.utils.text import slugify
 
-from Micu_market.images import delete_stored_file, is_new_upload, optimize_image_field
+from Micu_market.images import delete_stored_file, is_new_upload, sanitize_image_upload
 
 User = get_user_model()
 
@@ -155,13 +155,10 @@ class ListingImage(models.Model):
         if self.pk and (update_fields is None or "image" in update_fields):
             previous_image = type(self).objects.filter(pk=self.pk).values_list("image", flat=True).first()
 
-        super().save(*args, **kwargs)
-
         if new_image:
-            optimized_name = optimize_image_field(self.image, (800, 800), quality=85)
-            if optimized_name and optimized_name != self.image.name:
-                self.image.name = optimized_name
-                type(self).objects.filter(pk=self.pk).update(image=optimized_name)
+            self.image = sanitize_image_upload(self.image, (800, 800), quality=85)
+
+        super().save(*args, **kwargs)
 
         current_name = self.image.name if self.image else ""
         if previous_image and previous_image != current_name:

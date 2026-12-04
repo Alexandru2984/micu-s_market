@@ -12,7 +12,8 @@ document.addEventListener("DOMContentLoaded", () => {
  */
 function initializeAvatarCompression() {
   const avatarInput = document.getElementById('id_avatar');
-  if (!avatarInput) return;
+  if (!avatarInput || avatarInput.dataset.compressionReady) return;
+  avatarInput.dataset.compressionReady = "1";
   
   avatarInput.addEventListener('change', function(e) {
     const file = e.target.files[0];
@@ -43,7 +44,8 @@ function initializeListingImageCompression() {
   const imageInputs = document.querySelectorAll('input[type="file"][accept*="image"]');
   
   imageInputs.forEach(input => {
-    if (input.id === 'id_avatar') return; // Skip avatar, it's handled separately
+    if (input.id === 'id_avatar' || input.dataset.managedUpload || input.dataset.compressionReady) return;
+    input.dataset.compressionReady = '1';
     
     input.addEventListener('change', function(e) {
       const files = Array.from(e.target.files);

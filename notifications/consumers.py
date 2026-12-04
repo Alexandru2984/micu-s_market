@@ -8,6 +8,8 @@ import json
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 
+from Micu_market.security import websocket_session_is_valid
+
 
 def user_group(user_id):
     return f"notifications_{user_id}"
@@ -18,6 +20,9 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         self.user = self.scope.get("user")
         if self.user is None or not self.user.is_authenticated:
             await self.close(code=4401)
+            return
+        if not await self._is_allowed():
+            await self.close(code=4403)
             return
         self.group = user_group(self.user.id)
         await self.channel_layer.group_add(self.group, self.channel_name)
@@ -30,7 +35,19 @@ class NotificationConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_discard(self.group, self.channel_name)
 
     async def notif_update(self, event):
+        if not await self._is_allowed():
+            await self.channel_layer.group_discard(self.group, self.channel_name)
+            await self.close(code=4403)
+            return
         await self.send(text_data=json.dumps({"type": "unread", "count": event["count"]}))
+
+    @database_sync_to_async
+    def _is_allowed(self):
+        from django.contrib.auth import get_user_model
+        return (
+            get_user_model().objects.filter(pk=self.user.pk, is_active=True).exists()
+            and websocket_session_is_valid(self.scope)
+        )
 
     @database_sync_to_async
     def _unread(self):

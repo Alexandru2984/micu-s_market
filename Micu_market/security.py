@@ -44,3 +44,25 @@ class SecurityHeadersMiddleware:
             response.setdefault("Content-Security-Policy-Report-Only", csp_report_only)
 
         return response
+
+
+def websocket_session_is_valid(scope):
+    """Reload an ASGI session so logout, expiry and password changes revoke sockets.
+
+    Direct consumer invocations may omit session middleware; the consumer still
+    checks the active user and conversation membership in that case.
+    """
+    session = scope.get("session")
+    if session is None:
+        return True
+    if not session.session_key:
+        return False
+
+    from importlib import import_module
+    from types import SimpleNamespace
+
+    from django.contrib.auth import get_user
+
+    store = import_module(settings.SESSION_ENGINE).SessionStore(session_key=session.session_key)
+    user = get_user(SimpleNamespace(session=store))
+    return user.is_authenticated and user.pk == scope["user"].pk and user.is_active

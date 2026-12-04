@@ -40,6 +40,23 @@ class PromotionOrderTestCase(TestCase):
         )
         self.plan = PromotionPlan.objects.create(name="Start", days=7, price=19)
 
+    @override_settings(BILLING_WEBHOOK_SECRET="test-webhook-secret")
+    def test_malformed_signed_payloads_are_rejected_without_database_writes(self):
+        invalid = [[], None, "paid", {"event_id": "x", "order_id": "NaN", "status": "paid"},
+                   {"event_id": "x" * 121, "order_id": 1, "status": "paid"},
+                   {"event_id": "x", "order_id": True, "status": "paid"},
+                   {"event_id": "x", "order_id": 1, "status": "paid", "external_reference": "r" * 121},
+                   {"event_id": "x", "order_id": 1, "status": "paid", "provider": ["bad"]}]
+        for payload in invalid:
+            with self.subTest(payload=payload):
+                body = json.dumps(payload).encode()
+                response = self.client.post(
+                    reverse("billing:promotion_webhook"), data=body, content_type="application/json",
+                    **self._signed_webhook_headers(body),
+                )
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(PaymentWebhookEvent.objects.exists())
+
     def test_owner_can_create_promotion_order(self):
         self.client.login(username="owner", password="OwnerPass123!")
         response = self.client.post(

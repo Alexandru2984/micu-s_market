@@ -64,7 +64,7 @@ def production_environment_checks(app_configs, **kwargs):
             )
         )
 
-    if not settings.ALLOWED_HOSTS or settings.ALLOWED_HOSTS == ["*"]:
+    if not settings.ALLOWED_HOSTS or "*" in settings.ALLOWED_HOSTS:
         errors.append(
             Error(
                 "ALLOWED_HOSTS nu este configurat strict pentru producție.",

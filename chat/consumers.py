@@ -11,6 +11,8 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
+from Micu_market.security import websocket_session_is_valid
+
 from .broadcast import conversation_group, serialize_message
 
 # Minimum interval between two messages on the same connection (anti-spam;
@@ -18,6 +20,7 @@ from .broadcast import conversation_group, serialize_message
 MIN_MESSAGE_INTERVAL = 0.3
 # Typing indicators are broadcast to the group: throttle them per connection.
 MIN_TYPING_INTERVAL = 2.0
+MIN_READ_INTERVAL = 1.0
 # Frames bigger than this are dropped without being parsed.
 MAX_FRAME_CHARS = 16 * 1024
 # Messages per minute per user across *all* conversations, as a multiple of
@@ -35,6 +38,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         self.conversation_id = int(self.scope["url_route"]["kwargs"]["pk"])
         self._last_message_ts = 0.0
         self._last_typing_ts = 0.0
+        self._last_read_ts = 0.0
 
         if self.user is None or not self.user.is_authenticated:
             await self.close(code=CLOSE_UNAUTHENTICATED)
@@ -73,8 +77,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             if now - self._last_typing_ts < MIN_TYPING_INTERVAL:
                 return
             self._last_typing_ts = now
+            if not await self._ensure_access():
+                return
             await self.channel_layer.group_send(self.group, {"type": "chat.typing", "user_id": self.user.id})
         elif msg_type == "read":
+            now = time.monotonic()
+            if now - self._last_read_ts < MIN_READ_INTERVAL:
+                return
+            self._last_read_ts = now
+            if not await self._ensure_access():
+                return
             await self._mark_read()
             await self.channel_layer.group_send(self.group, {"type": "chat.read", "by": self.user.id})
 
@@ -96,9 +108,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         # The socket may have been open for hours: re-check that the user is
         # still active, still a participant and the conversation still open
         # (bans / deactivations / closed conversations take effect immediately).
-        if not await self._can_use_conversation():
-            await self.send(text_data=json.dumps({"type": "error", "code": "forbidden"}))
-            await self.close(code=CLOSE_FORBIDDEN)
+        if not await self._ensure_access():
             return
 
         if await self._is_rate_limited():
@@ -115,15 +125,32 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     # --- group handlers -> client ---
     async def chat_message(self, event):
+        if not await self._ensure_access():
+            return
         await self.send(text_data=json.dumps({"type": "message", "message": event["message"]}))
 
     async def chat_typing(self, event):
+        if not await self._ensure_access():
+            return
         if event["user_id"] != self.user.id:
             await self.send(text_data=json.dumps({"type": "typing", "user_id": event["user_id"]}))
 
     async def chat_read(self, event):
+        if not await self._ensure_access():
+            return
         if event["by"] != self.user.id:
             await self.send(text_data=json.dumps({"type": "read", "by": event["by"]}))
+
+    async def _ensure_access(self):
+        if getattr(self, "_access_revoked", False):
+            return False
+        if await self._can_use_conversation():
+            return True
+        self._access_revoked = True
+        if hasattr(self, "group"):
+            await self.channel_layer.group_discard(self.group, self.channel_name)
+        await self.close(code=CLOSE_FORBIDDEN)
+        return False
 
     # --- DB access ---
     def _allowed_conversation_qs(self):
@@ -140,7 +167,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         # Fresh read: scope["user"] is a snapshot taken at handshake time.
         if not User.objects.filter(pk=self.user.pk, is_active=True).exists():
             return False
-        return self._allowed_conversation_qs().exists()
+        return websocket_session_is_valid(self.scope) and self._allowed_conversation_qs().exists()
 
     @database_sync_to_async
     def _save_message(self, content):
@@ -177,8 +204,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def _mark_read(self):
-        from .models import Conversation
-        conversation = Conversation.objects.filter(pk=self.conversation_id, participants=self.user).first()
+        conversation = self._allowed_conversation_qs().first()
         if conversation is not None:
             conversation.mark_as_read(self.user)
 

@@ -24,6 +24,9 @@ def _required_csv_env(name):
 
 # Security settings for production
 DEBUG = False
+# Set these after importing the base module, regardless of DJANGO_DEBUG.
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 ALLOWED_HOSTS = _required_csv_env('DJANGO_ALLOWED_HOSTS')
 
 # HTTPS settings
@@ -36,7 +39,7 @@ SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # Static files cu WhiteNoise
-MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+MIDDLEWARE = [*MIDDLEWARE[:1], 'whitenoise.middleware.WhiteNoiseMiddleware', *MIDDLEWARE[1:]]
 
 MEDIA_STORAGE_BACKEND = os.getenv('MEDIA_STORAGE_BACKEND', 'filesystem')
 STORAGES = {

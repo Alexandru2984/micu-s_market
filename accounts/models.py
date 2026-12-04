@@ -5,7 +5,7 @@ from django.dispatch import receiver
 from django.urls import reverse
 from django.utils import timezone
 
-from Micu_market.images import delete_stored_file, is_new_upload, optimize_image_field
+from Micu_market.images import delete_stored_file, is_new_upload, sanitize_image_upload
 
 User = get_user_model()
 
@@ -59,13 +59,10 @@ class UserProfile(models.Model):
                 type(self).objects.filter(pk=self.pk).values_list("avatar", flat=True).first()
             )
 
-        super().save(*args, **kwargs)
-
         if new_avatar:
-            optimized_name = optimize_image_field(self.avatar, (300, 300), quality=90)
-            if optimized_name and optimized_name != self.avatar.name:
-                self.avatar.name = optimized_name
-                type(self).objects.filter(pk=self.pk).update(avatar=optimized_name)
+            self.avatar = sanitize_image_upload(self.avatar, (300, 300), quality=90)
+
+        super().save(*args, **kwargs)
 
         current_name = self.avatar.name if self.avatar else ""
         if previous_avatar and previous_avatar != current_name:

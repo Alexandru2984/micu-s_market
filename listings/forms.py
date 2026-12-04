@@ -130,7 +130,9 @@ ListingImageFormSet = modelformset_factory(
     form=ListingImageForm,
     extra=3,  # 3 extra empty forms
     max_num=10,  # Maximum 10 imagini
+    absolute_max=10,
     can_delete=True,
+    validate_max=True,
     validate_min=False,  # Nu cere imagini obligatorii
     min_num=0  # Minim 0 imagini
 )
