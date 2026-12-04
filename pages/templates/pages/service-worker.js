@@ -1,5 +1,5 @@
 {% load static %}
-const CACHE_NAME = "micu-market-v2";
+const CACHE_NAME = "micu-market-v3";
 const OFFLINE_URL = "{% url 'offline' %}";
 const STATIC_ASSETS = [
   OFFLINE_URL,

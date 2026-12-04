@@ -8,7 +8,7 @@
     "postgresql": "18"
   },
   "tests": {
-    "passed": 223,
+    "passed": 224,
     "coverage_percent": 77.9,
     "source": "exported staged snapshot",
     "test_code_excluded": true
@@ -107,5 +107,11 @@
     "no incident tabletop or current backup restore",
     "targeted history signatures are not exhaustive secret detection",
     "existing local quota/pooling changes excluded"
-  ]
+  ],
+  "service_worker": {
+    "cache_version": "micu-market-v3",
+    "cached_html_anonymous": true,
+    "authenticated_install_test": "passed",
+    "offline_mobile_navigation": "passed"
+  }
 }

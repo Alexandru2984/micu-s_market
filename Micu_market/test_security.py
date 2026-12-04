@@ -50,6 +50,16 @@ class PublicInputSecurityTests(TestCase):
         self.assertTrue(response.url.startswith(reverse("account_login")))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_public_offline_fallback_contains_no_account_data(self):
+        user = User.objects.create_user(username="private-offline-handle", email="private-offline@example.invalid")
+        self.client.force_login(user)
+        response = self.client.get(reverse("offline"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("public", response.headers["Cache-Control"])
+        self.assertNotContains(response, user.username)
+        self.assertNotContains(response, user.email)
+        self.assertNotContains(response, "csrfmiddlewaretoken")
+
     def test_cookie_authenticated_api_writes_require_csrf(self):
         user = User.objects.create_user(username="csrf-user", email="csrf@example.invalid")
         client = Client(enforce_csrf_checks=True)

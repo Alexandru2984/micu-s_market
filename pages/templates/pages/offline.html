@@ -1,16 +1,30 @@
-{% extends "base.html" %}
-{% load i18n %}
-
-{% block title %}{% trans "Offline" %} - Micu's Market{% endblock %}
-{% block meta_description %}{% trans "Nu există conexiune la internet. Reîncearcă după ce conexiunea revine." %}{% endblock %}
-{% block meta_robots %}noindex,nofollow{% endblock %}
-
-{% block content %}
-<div class="container">
-    <section class="empty-state">
-        <h1>{% trans "Ești offline" %}</h1>
-        <p>{% trans "Conexiunea nu este disponibilă momentan. Verifică internetul și reîncarcă pagina." %}</p>
-        <a href="{% url 'listings:home' %}" class="btn btn-primary">{% trans "Reîncearcă" %}</a>
-    </section>
-</div>
-{% endblock %}
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ro' }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex,nofollow">
+        <meta name="theme-color" content="#153f35">
+        <title>{% trans "Offline" %} — Micu's Market</title>
+        <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+        <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        <link rel="stylesheet" href="{% static 'css/market.css' %}">
+    </head>
+    <body>
+        <a class="skip-link" href="#main-content">{% trans "Sari la conținut" %}</a>
+        <header class="market-header">
+            <div class="container market-header__inner">
+                <a class="brand" href="{% url 'listings:home' %}"><span class="brand-mark" aria-hidden="true">m<span>.</span></span><span class="brand-name">micu's<span>market</span></span></a>
+            </div>
+        </header>
+        <main class="main-content container" id="main-content" tabindex="-1">
+            <section class="market-empty">
+                <h1>{% trans "Ești offline" %}</h1>
+                <p>{% trans "Conexiunea nu este disponibilă momentan. Verifică internetul și reîncarcă pagina." %}</p>
+                <a href="{% url 'listings:home' %}" class="btn btn-primary">{% trans "Reîncearcă" %}</a>
+            </section>
+        </main>
+    </body>
+</html>
