@@ -164,11 +164,16 @@ def listing_list_view(request):
         for listing in page_obj:
             listing.is_favorited = listing.id in user_favorites
     
+    # Preserve validated filter parameters across pagination, including zero prices.
+    pagination_params = request.GET.copy()
+    pagination_params.pop('page', None)
+
     # Context for the template
     categories = Category.objects.filter(is_active=True).order_by('name')
     
     context = {
         'page_obj': page_obj,
+        'pagination_query': pagination_params.urlencode(),
         'categories': categories,
         'current_category': selected_category,
         'current_category_slug': category_param,

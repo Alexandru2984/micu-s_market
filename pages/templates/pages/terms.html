@@ -1,11 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pages/terms</title>
-</head>
-<body>
-    <h1>pages/terms</h1>
-</body>
-</html>
+{% extends 'base.html' %}{% load i18n %}{% block title %}{% trans "Termeni de utilizare" %} — Micu's Market{% endblock %}{% block content %}<article class="container information-page"><p class="eyebrow">Micu's Market</p><h1>{% trans "Termeni de utilizare" %}</h1><p class="information-lead">{% trans "Regulile de bază pentru folosirea marketplace-ului." %}</p><h2>{% trans "Anunțuri corecte" %}</h2><p>{% trans "Publică doar produse sau servicii pe care ai dreptul să le oferi. Folosește descrieri și fotografii corecte, un preț real și categoria potrivită. Nu publica produse ilegale, conținut înșelător sau datele altor persoane fără drept." %}</p><h2>{% trans "Contul tău" %}</h2><p>{% trans "Păstrează parola și codurile de autentificare confidențiale. Ești responsabil pentru conținutul pe care îl publici și pentru modul în care folosești mesageria." %}</p><h2>{% trans "Discuții și tranzacții" %}</h2><p>{% trans "Cumpărătorul și vânzătorul stabilesc direct detaliile tranzacției, plata și predarea. Existența unui anunț sau promovarea sa pe site nu reprezintă o garanție a produsului ori a vânzătorului." %}</p><h2>{% trans "Raportare și moderare" %}</h2><p>{% trans "Poți raporta anunțurile și profilurile suspecte. Conținutul poate fi revizuit, ascuns sau eliminat în urma moderării. Pentru întrebări sau contestarea unei decizii, contactează contact@micutu.com." %}</p><a class="text-link" href="{% url 'pages:contact' %}">{% trans "Contact și ajutor" %}</a></article>{% endblock %}

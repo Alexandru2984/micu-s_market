@@ -365,10 +365,11 @@ class ListingCRUDTestCase(TestCase):
         self.assertEqual(listing.status, 'active')
         self.assertFalse(listing.needs_moderation_review)
 
-    def test_category_icon_is_escaped_in_listing_filter(self):
-        """The category icon is not rendered as raw HTML in the listing filter."""
+    def test_category_labels_are_escaped_in_listing_filter(self):
+        """Untrusted category labels cannot inject HTML into filter options."""
+        self.category.name = '<script>alert(1)</script>'
         self.category.icon = '<script>alert(1)</script>'
-        self.category.save(update_fields=['icon'])
+        self.category.save(update_fields=['name', 'icon'])
 
         response = self.client.get(reverse('listings:list'))
 

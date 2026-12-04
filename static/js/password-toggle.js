@@ -1,22 +1,13 @@
-(function(){
-    var input = document.getElementById('id_password');
-    var btn   = document.getElementById('toggle_password_btn');
-    if (!input || !btn) return;
-
-    btn.addEventListener('click', function () {
-      var toText = input.type === 'password';
-      try { input.type = toText ? 'text' : 'password'; }
-      catch(e){
-        var c = input.cloneNode(true);
-        c.type = toText ? 'text' : 'password';
-        input.parentNode.replaceChild(c, input);
-        input = c;
-      }
-      var icon = btn.querySelector('.password-toggle-icon');
-      if (icon) {
-        icon.classList.toggle('fa-eye');
-        icon.classList.toggle('fa-eye-slash');
-      }
-      btn.setAttribute('aria-pressed', String(input.type === 'text'));
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-password-toggle-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(button.dataset.passwordToggleTarget);
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(visible));
+            const icon = button.querySelector('.password-toggle-icon');
+            if (icon) icon.className = visible ? 'fas fa-eye-slash password-toggle-icon' : 'fas fa-eye password-toggle-icon';
+        });
     });
-  })();
+});

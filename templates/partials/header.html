@@ -1,86 +1,54 @@
 {% load i18n %}
-<header class="main-header">
-    <div class="container">
-        <div class="header-content">
-            <div class="logo">
-                <a href="{% url 'listings:home' %}">
-                    <h1>🏪 Micu's Market</h1>
-                </a>
-            </div>
-            
-            <nav class="main-nav">
-                <a href="{% url 'listings:home' %}">{% trans "Acasă" %}</a>
-                <a href="{% url 'listings:list' %}">{% trans "Anunțuri" %}</a>
-                <button type="button" class="theme-toggle" data-theme-toggle aria-label="{% trans 'Comută tema' %}" aria-pressed="false" title="{% trans 'Comută tema' %}">
-                    <i class="fas fa-moon"></i>
-                </button>
-                {% if user.is_authenticated %}
-                    <a href="{% url 'listings:create' %}">{% trans "Adaugă Anunț" %}</a>
-                    <a href="{% url 'chat:inbox' %}" class="messages-link">
-                        <i class="fas fa-envelope"></i> {% trans "Mesaje" %}
-                        <span id="unread-count" class="unread-badge" style="display: none;" data-unread-count-url="{% url 'chat:unread_count' %}">0</span>
-                    </a>
-                    <a href="{% url 'accounts:my_listings' %}">{% trans "Anunțurile Mele" %}</a>
-                    <div class="user-dropdown">
-                        <a href="#" class="user-menu-toggle">
-                            <i class="fas fa-user-circle"></i> {{ user.get_full_name|default:user.username }}
-                            <i class="fas fa-chevron-down"></i>
-                        </a>
-                        <div class="user-dropdown-menu">
-                            <a href="{% url 'accounts:profile' %}">
-                                <i class="fas fa-user"></i> {% trans "Profilul Meu" %}
-                            </a>
-                            <a href="{% url 'mfa_index' %}">
-                                <i class="fas fa-shield-halved"></i> {% trans "Securitate (2FA)" %}
-                            </a>
-                            <a href="{% url 'favorites:list' %}">
-                                <i class="fas fa-heart"></i> {% trans "Anunțurile Mele Favorite" %}
-                            </a>
-                            <a href="{% url 'reviews:user_reviews' user.username %}">
-                                <i class="fas fa-star"></i> {% trans "Review-urile Mele" %}
-                            </a>
-                            <a href="{% url 'reviews:my_reviews' %}">
-                                <i class="fas fa-edit"></i> {% trans "Review-uri Date" %}
-                            </a>
-                            <a href="{% url 'chat:inbox' %}">
-                                <i class="fas fa-envelope"></i> {% trans "Mesajele Mele" %}
-                            </a>
-                            <a href="{% url 'accounts:my_listings' %}">
-                                <i class="fas fa-list"></i> {% trans "Anunțurile Mele" %}
-                            </a>
-                            <a href="{% url 'dashboard:seller_insights' %}">
-                                <i class="fas fa-chart-line"></i> {% trans "Insights vânzător" %}
-                            </a>
-                            <a href="{% url 'listings:create' %}">
-                                <i class="fas fa-plus"></i> {% trans "Adaugă Anunț" %}
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <a href="{% url 'account_logout' %}">
-                                <i class="fas fa-sign-out-alt"></i> {% trans "Ieșire" %}
-                            </a>
-                        </div>
-                    </div>
-                {% else %}
-                    <a href="{% url 'account_login' %}" class="auth-btn login-btn">
-                        <i class="fas fa-sign-in-alt"></i> {% trans "Autentificare" %}
-                    </a>
-                    <a href="{% url 'account_signup' %}" class="auth-btn register-btn">
-                        <i class="fas fa-user-plus"></i> {% trans "Înregistrare" %}
-                    </a>
-                {% endif %}
-
-                <form action="{% url 'set_language' %}" method="post" class="lang-switcher">
-                    {% csrf_token %}
-                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
-                    {% get_current_language as CURRENT_LANGUAGE %}
-                    {% get_available_languages as AVAILABLE_LANGUAGES %}
-                    {% for code, name in AVAILABLE_LANGUAGES %}
-                        <button type="submit" name="language" value="{{ code }}"
-                                class="lang-btn{% if code == CURRENT_LANGUAGE %} active{% endif %}"
-                                title="{{ name }}">{{ code|upper }}</button>
-                    {% endfor %}
-                </form>
-            </nav>
+<header class="market-header">
+    <div class="container market-header__inner">
+        <a class="brand" href="{% url 'listings:home' %}" aria-label="Micu's Market — {% trans 'Acasă' %}">
+            <span class="brand-mark" aria-hidden="true">m<span>.</span></span>
+            <span class="brand-name">micu's<span>market</span></span>
+        </a>
+        <nav class="desktop-nav" aria-label="{% trans 'Navigare principală' %}">
+            <a href="{% url 'listings:list' %}"{% if request.resolver_match.url_name == 'list' %} aria-current="page"{% endif %}>{% trans "Explorează" %}</a>
+            <a href="{% url 'categories:category_list' %}">{% trans "Categorii" %}</a>
+        </nav>
+        <div class="header-tools">
+            <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="{% trans 'Comută tema' %}" aria-pressed="false" title="{% trans 'Comută tema' %}"><i class="fas fa-moon" aria-hidden="true"></i></button>
+            {% if user.is_authenticated %}
+                <a class="icon-button messages-link" href="{% url 'chat:inbox' %}" aria-label="{% trans 'Mesaje' %}" title="{% trans 'Mesaje' %}"><i class="far fa-comment" aria-hidden="true"></i><span id="unread-count" class="unread-badge" hidden data-unread-count-url="{% url 'chat:unread_count' %}">0</span></a>
+                <details class="account-menu">
+                    <summary class="account-trigger"><i class="far fa-user" aria-hidden="true"></i><span>{{ user.first_name|default:user.username|truncatechars:16 }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+                    <nav class="account-panel" aria-label="{% trans 'Contul meu' %}">
+                        <a href="{% url 'accounts:profile' %}">{% trans "Profilul meu" %}</a>
+                        <a href="{% url 'accounts:my_listings' %}">{% trans "Anunțurile mele" %}</a>
+                        <a href="{% url 'favorites:list' %}">{% trans "Favorite" %}</a>
+                        <a href="{% url 'chat:inbox' %}">{% trans "Mesaje" %}</a>
+                        <a href="{% url 'reviews:my_reviews' %}">{% trans "Recenziile mele" %}</a>
+                        <a href="{% url 'dashboard:seller_insights' %}">{% trans "Statistici vânzător" %}</a>
+                        <a href="{% url 'mfa_index' %}">{% trans "Securitate (2FA)" %}</a>
+                        <a href="{% url 'account_logout' %}">{% trans "Ieșire din cont" %}</a>
+                    </nav>
+                </details>
+            {% else %}
+                <a class="header-account" href="{% url 'account_login' %}"><i class="far fa-user" aria-hidden="true"></i><span>{% trans "Contul meu" %}</span></a>
+            {% endif %}
+            <a class="btn btn-primary header-post" href="{% url 'listings:create' %}"><i class="fas fa-plus" aria-hidden="true"></i><span>{% trans "Adaugă anunț" %}</span></a>
+            <details class="mobile-menu">
+                <summary class="icon-button" aria-label="{% trans 'Deschide meniul' %}"><i class="fas fa-bars" aria-hidden="true"></i></summary>
+                <nav class="mobile-panel" aria-label="{% trans 'Navigare mobilă' %}">
+                    <a href="{% url 'listings:list' %}">{% trans "Toate anunțurile" %}</a>
+                    <a href="{% url 'categories:category_list' %}">{% trans "Categorii" %}</a>
+                    <a href="{% url 'listings:create' %}">{% trans "Adaugă anunț" %}</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}">{% trans "Profilul meu" %}</a>
+                        <a href="{% url 'accounts:my_listings' %}">{% trans "Anunțurile mele" %}</a>
+                        <a href="{% url 'favorites:list' %}">{% trans "Favorite" %}</a>
+                        <a href="{% url 'chat:inbox' %}">{% trans "Mesaje" %}</a>
+                        <a href="{% url 'mfa_index' %}">{% trans "Securitate (2FA)" %}</a>
+                        <a href="{% url 'account_logout' %}">{% trans "Ieșire din cont" %}</a>
+                    {% else %}
+                        <a href="{% url 'account_login' %}">{% trans "Autentificare" %}</a>
+                        <a href="{% url 'account_signup' %}">{% trans "Creează un cont" %}</a>
+                    {% endif %}
+                </nav>
+            </details>
         </div>
     </div>
 </header>

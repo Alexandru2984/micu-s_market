@@ -1,15 +1,19 @@
+from django.db.models import Count, Q
 from django.shortcuts import render
 
-# Create your views here.
+from .models import Category
+
 
 def category_list_view(request):
-	context = {}
-	return render(request, 'categories/list.html', context)
+    categories = Category.objects.filter(is_active=True).annotate(
+        active_listings_count=Count("listings", filter=Q(listings__status="active")),
+    ).order_by("order", "name")
+    return render(request, "categories/list.html", {"categories": categories})
+
 
 def category_detail_view(request):
-	context = {}
-	return render(request, 'categories/detail.html', context)
+    return category_list_view(request)
+
 
 def subcategory_detail_view(request):
-	context = {}
-	return render(request, 'categories/subcategory_detail.html', context)
+    return category_list_view(request)

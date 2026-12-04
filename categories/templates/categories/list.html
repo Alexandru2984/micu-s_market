@@ -1,11 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>categories/list</title>
-</head>
-<body>
-    <h1>categories/list</h1>
-</body>
-</html>
+{% extends 'base.html' %}
+{% load static i18n %}
+{% block title %}{% trans "Toate categoriile" %} — Micu's Market{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+{% block content %}<div class="container"><nav class="market-breadcrumb" aria-label="{% trans 'Locație în site' %}"><a href="{% url 'listings:home' %}">{% trans "Acasă" %}</a><span aria-hidden="true">/</span><span>{% trans "Categorii" %}</span></nav><section><div class="section-heading"><div><p class="eyebrow">{% trans "Începe de aici" %}</p><h1>{% trans "Ce te interesează?" %}</h1></div></div><div class="market-category-grid">{% for category in categories %}<a class="market-category" href="{{ category.get_absolute_url }}"><span class="market-category__icon"><i class="fas {{ category.icon|default:'fa-folder' }}" aria-hidden="true"></i></span><span class="market-category__name">{{ category.name }}</span><span class="market-category__count">{% blocktrans count counter=category.active_listings_count %}{{ counter }} anunț{% plural %}{{ counter }} anunțuri{% endblocktrans %}</span></a>{% empty %}<div class="market-empty"><h2>{% trans "Categoriile vor apărea aici în curând." %}</h2><a class="btn btn-primary" href="{% url 'listings:list' %}">{% trans "Vezi toate anunțurile" %}</a></div>{% endfor %}</div></section></div>{% endblock %}

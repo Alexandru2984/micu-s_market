@@ -1,171 +1,34 @@
 {% load i18n %}
-<footer class="main-footer">
+<footer class="market-footer">
     <div class="container">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>Micu's Market</h3>
-                <p>{% trans "Marketplace-ul tău de încredere pentru cumpărături și vânzări în România." %}</p>
+        <div class="market-footer__top">
+            <div class="footer-intro">
+                <a class="brand" href="{% url 'listings:home' %}"><span class="brand-mark" aria-hidden="true">m<span>.</span></span><span class="brand-name">micu's<span>market</span></span></a>
+                <p>{% trans "Lucruri bune. Oameni aproape." %}</p>
+                <p class="footer-description">{% trans "Un loc pentru lucrurile de care ai nevoie și cele care merită un nou început." %}</p>
             </div>
-
-            <div class="footer-section">
-                <h4>{% trans "Linkuri Rapide" %}</h4>
-                <ul>
-                    <li><a href="{% url 'listings:list' %}">{% trans "Toate Anunțurile" %}</a></li>
-                    <li><a href="{% url 'listings:create' %}">{% trans "Adaugă Anunț" %}</a></li>
-                    <li><a href="#" data-modal="despre-modal">{% trans "Despre mine" %}</a></li>
-                    <li><a href="#" data-modal="contact-modal">{% trans "Contact" %}</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-section">
-                <h4>{% trans "Categorii" %}</h4>
-                <ul>
-                    <li><a href="{% url 'listings:list' %}?category=electronice">{% trans "Electronice" %}</a></li>
-                    <li><a href="{% url 'listings:list' %}?category=auto-moto">{% trans "Auto & Moto" %}</a></li>
-                    <li><a href="{% url 'listings:list' %}?category=casa-gradina">{% trans "Casa & Grădina" %}</a></li>
-                    <li><a href="{% url 'listings:list' %}?category=fashion">{% trans "Fashion" %}</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-section">
-                <h4>{% trans "Legal" %}</h4>
-                <ul>
-                    <li><a href="#" data-modal="termeni-modal">{% trans "Termeni și Condiții" %}</a></li>
-                    <li><a href="#" data-modal="privacitate-modal">{% trans "Politica de Confidențialitate" %}</a></li>
-                    <li><a href="#" data-modal="ajutor-modal">{% trans "Ajutor" %}</a></li>
-                </ul>
-            </div>
+            <nav aria-label="{% trans 'Explorează marketplace-ul' %}">
+                <h2>{% trans "Marketplace" %}</h2>
+                <a href="{% url 'listings:list' %}">{% trans "Toate anunțurile" %}</a>
+                <a href="{% url 'categories:category_list' %}">{% trans "Categorii" %}</a>
+                <a href="{% url 'listings:create' %}">{% trans "Vinde un produs" %}</a>
+            </nav>
+            <nav aria-label="{% trans 'Informații și ajutor' %}">
+                <h2>{% trans "Suntem aici" %}</h2>
+                <a href="{% url 'pages:about' %}">{% trans "Despre proiect" %}</a>
+                <a href="{% url 'pages:contact' %}">{% trans "Contact și ajutor" %}</a>
+                <a href="{% url 'pages:terms' %}">{% trans "Termeni și condiții" %}</a>
+                <a href="{% url 'pages:privacy' %}">{% trans "Confidențialitate" %}</a>
+            </nav>
         </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2025 Micu's Market. {% trans "Toate drepturile rezervate." %}</p>
-        </div>
-    </div>
-
-    <!-- Contact modal -->
-    <div id="contact-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>{% trans "Contact" %}</h2>
-                <span class="close" data-close="contact-modal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="contact-info">
-                    <h3>{% trans "Conectează-te cu mine!" %}</h3>
-                    <p>{% trans "Contactează-ma prin oricare dintre metodele de mai jos:" %}</p>
-                    
-                    <div class="contact-methods">
-                        <div class="contact-item">
-                            <i class="fab fa-instagram"></i>
-                            <div>
-                                <h4>Instagram</h4>
-                                <a href="https://www.instagram.com/alexandrumihaidragne/" target="_blank" rel="noopener noreferrer">@alexandrumihaidragne</a>
-                                <p>{% trans "Urmărește-ne pentru cele mai noi anunțuri și actualizări" %}</p>
-                            </div>
-                        </div>
-                        
-                        <div class="contact-item">
-                            <i class="fas fa-envelope"></i>
-                            <div>
-                                <h4>Email</h4>
-                                <a href="mailto:contact@micutu.com">contact@micusmarket.ro</a>
-                                <p>{% trans "Trimite-ne un email pentru întrebări sau suport" %}</p>
-                            </div>
-                        </div>
-                        
-                        <div class="contact-item">
-                            <i class="fab fa-linkedin"></i>
-                            <div>
-                                <h4>LinkedIn</h4>
-                                <a href="https://www.linkedin.com/in/dragne-alexandru-a201b2162/" target="_blank" rel="noopener noreferrer">Dragne Alexandru Mihai</a>
-                                <p>{% trans "Conectează-te cu mine pe LinkedIn pentru oportunități profesionale" %}</p>
-                            </div>
-                        </div>
-                        
-                        <div class="contact-item">
-                            <i class="fab fa-github"></i>
-                            <div>
-                                <h4>GitHub</h4>
-                                <a href="https://github.com/Alexandru2984" target="_blank" rel="noopener noreferrer">Alexandru2984/micu-s_market</a>
-                                <p>{% trans "Urmărește dezvoltarea mea personala pe GitHub" %}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- About Us modal -->
-    <div id="despre-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>{% trans "Despre Noi" %}</h2>
-                <span class="close" data-close="despre-modal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="work-in-progress">
-                    <i class="fas fa-hammer"></i>
-                    <h3>{% trans "Încă lucrăm la această secțiune" %}</h3>
-                    <p>{% trans "Site-ul nostru nu este încă oficial lansat. Suntem în proces de dezvoltare și îmbunătățire continuă." %}</p>
-                    <p>{% trans "Te rugăm să revii mai târziu pentru informații complete despre echipa și misiunea noastră." %}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Terms and Conditions modal -->
-    <div id="termeni-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>{% trans "Termeni și Condiții" %}</h2>
-                <span class="close" data-close="termeni-modal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="work-in-progress">
-                    <i class="fas fa-hammer"></i>
-                    <h3>{% trans "Încă lucrăm la această secțiune" %}</h3>
-                    <p>{% trans "Site-ul nostru nu este încă oficial lansat. Suntem în proces de dezvoltare și îmbunătățire continuă." %}</p>
-                    <p>{% trans "Termenii și condițiile vor fi disponibili înainte de lansarea oficială." %}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Privacy Policy modal -->
-    <div id="privacitate-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>{% trans "Politica de Confidențialitate" %}</h2>
-                <span class="close" data-close="privacitate-modal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="work-in-progress">
-                    <i class="fas fa-hammer"></i>
-                    <h3>{% trans "Încă lucrăm la această secțiune" %}</h3>
-                    <p>{% trans "Site-ul nostru nu este încă oficial lansat. Suntem în proces de dezvoltare și îmbunătățire continuă." %}</p>
-                    <p>{% trans "Politica de confidențialitate va fi disponibilă înainte de lansarea oficială." %}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Help modal -->
-    <div id="ajutor-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>{% trans "Ajutor" %}</h2>
-                <span class="close" data-close="ajutor-modal">&times;</span>
-            </div>
-            <div class="modal-body">
-                <div class="work-in-progress">
-                    <i class="fas fa-hammer"></i>
-                    <h3>{% trans "Încă lucrăm la această secțiune" %}</h3>
-                    <p>{% trans "Site-ul nostru nu este încă oficial lansat. Suntem în proces de dezvoltare și îmbunătățire continuă." %}</p>
-                    <p>{% trans "Secțiunea de ajutor va fi disponibilă înainte de lansarea oficială." %}</p>
-                    <p>{% blocktrans %}Pentru întrebări urgente, te rugăm să ne contactezi prin <a href="#" data-modal="contact-modal">pagina de contact</a>.{% endblocktrans %}</p>
-                </div>
-            </div>
+        <div class="market-footer__bottom">
+            <p>© {% now "Y" %} Micu's Market</p>
+            <span>{% trans "Din România, cu rost." %}</span>
+            <form action="{% url 'set_language' %}" method="post" class="footer-language">
+                {% csrf_token %}<input name="next" type="hidden" value="{{ request.get_full_path }}">
+                {% get_current_language as CURRENT_LANGUAGE %}{% get_available_languages as AVAILABLE_LANGUAGES %}
+                {% for code, name in AVAILABLE_LANGUAGES %}<button type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == CURRENT_LANGUAGE %} aria-pressed="true"{% else %} aria-pressed="false"{% endif %}>{{ name }}</button>{% endfor %}
+            </form>
         </div>
     </div>
 </footer>

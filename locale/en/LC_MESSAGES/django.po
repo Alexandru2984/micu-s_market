@@ -1769,3 +1769,432 @@ msgstr "My Messages"
 #: templates/partials/header.html:52
 msgid "Insights vânzător"
 msgstr "Seller insights"
+
+msgid "Adaugă un anunț"
+msgstr "Add a listing"
+
+msgid ""
+"Adresa și telefonul sunt opționale. Pentru prima discuție poți folosi "
+"mesageria din site."
+msgstr ""
+"Your address and phone number are optional. Start the conversation using the"
+" site's messaging."
+
+msgid "Află cum îți prelucrăm datele în"
+msgstr "Learn how we process your data in our"
+
+msgid "Ai ceva ce nu mai folosești? Poate cineva îl caută chiar acum."
+msgstr ""
+"Something you no longer use? Someone might be looking for it right now."
+
+msgid "Ai ceva de vânzare?"
+msgstr "Have something to sell?"
+
+msgid "Ai nevoie de ajutor cu un anunț?"
+msgstr "Need help with a listing?"
+
+msgid "Ai o întrebare, o idee sau ai întâmpinat o problemă? Scrie-ne."
+msgstr "Have a question, an idea or a problem? Get in touch."
+
+msgid ""
+"Aici poți să publici ce nu mai folosești, să cauți ce îți trebuie și să "
+"vorbești direct cu persoana din spatele anunțului. Electronice, obiecte "
+"pentru casă, haine, cărți sau un hobby nou — toate își pot găsi locul."
+msgstr ""
+"List what you no longer use, find what you need and talk directly to the "
+"person behind the listing. Electronics, homeware, clothing, books or a new "
+"hobby — there is a place for all of them."
+
+msgid "Anunțuri corecte"
+msgstr "Honest listings"
+
+msgid "Anunțuri promovate"
+msgstr "Promoted listings"
+
+msgid "Aplică filtrele"
+msgstr "Apply filters"
+
+msgid "Arată sau ascunde parola"
+msgstr "Show or hide password"
+
+msgid "Bun venit în comunitate"
+msgstr "Welcome to the community"
+
+msgid "Categoriile vor apărea aici în curând."
+msgstr "Categories will appear here soon."
+
+msgid "Ce cauți?"
+msgstr "What are you looking for?"
+
+msgid ""
+"Ce nu mai folosești tu poate fi exact ce caută altcineva. Găsește-i locul "
+"potrivit."
+msgstr ""
+"What you no longer use might be just what someone else needs. Find it a new "
+"home."
+
+msgid "Ce te interesează?"
+msgstr "What interests you?"
+
+msgid "Ce vrei să vinzi?"
+msgstr "What would you like to sell?"
+
+msgid "Cel puțin 8 caractere"
+msgstr "At least 8 characters"
+
+msgid "Confidențialitate"
+msgstr "Privacy"
+
+msgid "Contact și ajutor"
+msgstr "Contact and help"
+
+msgid "Contul tău"
+msgstr "Your account"
+
+msgid "Contul și datele tale"
+msgstr "Your account and data"
+
+msgid "Creează un cont"
+msgstr "Create an account"
+
+msgid "Cumpără și vinde local"
+msgstr "Buy and sell locally"
+
+msgid ""
+"Cumpără și vinde local pe Micu's Market. Descoperă electronice, mobilă, "
+"haine și alte lucruri care merită un nou început."
+msgstr ""
+"Buy and sell locally on Micu's Market. Discover electronics, furniture, "
+"clothes and things ready for a new beginning."
+
+msgid ""
+"Cumpărătorul și vânzătorul stabilesc direct detaliile tranzacției, plata și "
+"predarea. Existența unui anunț sau promovarea sa pe site nu reprezintă o "
+"garanție a produsului ori a vânzătorului."
+msgstr ""
+"Buyers and sellers agree directly on the transaction, payment and handover. "
+"A listing or its promotion does not guarantee the product or the seller."
+
+msgid "Câteva detalii și ești gata de explorat."
+msgstr "A few details and you're ready to explore."
+
+msgid "Descoperi lucruri în apropiere"
+msgstr "Discover things nearby"
+
+msgid "Descoperă ceva pe placul tău"
+msgstr "Find something you'll love"
+
+msgid "Detaliile anunțului"
+msgstr "Listing details"
+
+msgid "Din România, cu rost."
+msgstr "Made in Romania, with purpose."
+
+msgid "Discuții și tranzacții"
+msgstr "Conversations and transactions"
+
+msgid "Explorează"
+msgstr "Explore"
+
+msgid ""
+"Explorează anunțurile de pe Micu's Market. Filtrează după categorie, preț și"
+" oraș și găsește lucruri pe placul tău."
+msgstr ""
+"Explore listings on Micu's Market. Filter by category, price and city to "
+"find something you'll love."
+
+msgid "Explorează marketplace-ul"
+msgstr "Explore the marketplace"
+
+msgid "Filtrează anunțurile"
+msgstr "Filter listings"
+
+msgid "Filtre aplicate"
+msgstr "Applied filters"
+
+msgid "Folosește o parolă unică, diferită de cea a adresei de email."
+msgstr "Use a unique password, different from your email password."
+
+msgid ""
+"Fotografiază produsul în lumină naturală și arată inclusiv urmele de "
+"folosire."
+msgstr "Use natural light and include any signs of wear in your photos."
+
+msgid ""
+"Fă câteva fotografii, adaugă detaliile și vorbește direct cu cei interesați."
+msgstr ""
+"Take a few photos, add the details and talk directly with interested buyers."
+
+msgid "Fă loc pentru ce urmează"
+msgstr "Make room for what's next"
+
+msgid "Fără fotografie"
+msgstr "No photo"
+
+msgid "Găsește ce îți trebuie"
+msgstr "Find what you need"
+
+msgid "Hai să vorbim"
+msgstr "Get in touch"
+
+msgid "Hai să vorbim."
+msgstr "Let's talk."
+
+msgid "Informații despre confidențialitate"
+msgstr "Privacy information"
+
+msgid "Informații și ajutor"
+msgstr "Information and help"
+
+msgid "Locație în site"
+msgstr "Breadcrumb"
+
+msgid "Lucruri bune."
+msgstr "Good things."
+
+msgid "Lucruri bune. Oameni aproape."
+msgstr "Good things. People nearby."
+
+msgid "Lucrurile bune încep cu un anunț."
+msgstr "Good things start with a listing."
+
+msgid "Mai puțin uitat prin casă."
+msgstr "Less forgotten at home."
+
+msgid "Mai mult folosit cu drag."
+msgstr "More loved and used."
+
+msgid "Merită o privire"
+msgstr "Worth a look"
+
+msgid ""
+"Micu's Market este dezvoltat de Dragne Alexandru Mihai. Ideile, întrebările "
+"și problemele întâlnite sunt binevenite."
+msgstr ""
+"Micu's Market is developed by Dragne Alexandru Mihai. Ideas, questions and "
+"bug reports are welcome."
+
+msgid "Navigare mobilă"
+msgstr "Mobile navigation"
+
+msgid "Navigare principală"
+msgstr "Main navigation"
+
+msgid "Ne bucurăm să te vedem din nou."
+msgstr "It's good to see you again."
+
+msgid "Niciun anunț deocamdată."
+msgstr "No listings just yet."
+
+msgid "Nu ai încă un cont?"
+msgstr "Don't have an account yet?"
+
+msgid "O bicicletă, un fotoliu, un nou hobby…"
+msgstr "A bike, an armchair, a new hobby…"
+
+msgid "O descriere sinceră și câteva fotografii fac diferența."
+msgstr "An honest description and a few photos make the difference."
+
+msgid "Oameni aproape."
+msgstr "People nearby."
+
+msgid "Oraș"
+msgstr "City"
+
+msgid ""
+"Pentru întrebări despre cont, acces sau datele personale, scrie de pe adresa"
+" folosită la înregistrare. Nu trimite parole sau coduri de autentificare."
+msgstr ""
+"For questions about your account, access or personal data, write from your "
+"registered email address. Never send passwords or authentication codes."
+
+msgid ""
+"Poți raporta anunțurile și profilurile suspecte. Conținutul poate fi "
+"revizuit, ascuns sau eliminat în urma moderării. Pentru întrebări sau "
+"contestarea unei decizii, contactează contact@micutu.com."
+msgstr ""
+"You can report suspicious listings and profiles. Content may be reviewed, "
+"hidden or removed through moderation. For questions or to appeal a decision,"
+" contact contact@micutu.com."
+
+msgid "Preț (lei)"
+msgstr "Price (RON)"
+
+msgid "Preț maxim"
+msgstr "Maximum price"
+
+msgid "Preț minim"
+msgstr "Minimum price"
+
+msgid "Prin crearea contului accepți"
+msgstr "By creating an account you accept our"
+
+msgid "Proaspăt adăugate"
+msgstr "Just added"
+
+msgid "Publici simplu, cu fotografii"
+msgstr "List easily, with photos"
+
+msgid ""
+"Publică anunțuri gratuit, salvează ce îți place și discută direct cu oamenii"
+" din spatele anunțurilor."
+msgstr ""
+"Post listings for free, save your favourites and talk directly with the "
+"people behind the listings."
+
+msgid ""
+"Publică doar produse sau servicii pe care ai dreptul să le oferi. Folosește "
+"descrieri și fotografii corecte, un preț real și categoria potrivită. Nu "
+"publica produse ilegale, conținut înșelător sau datele altor persoane fără "
+"drept."
+msgstr ""
+"Only list products or services you have the right to offer. Use accurate "
+"descriptions and photos, a real price and the right category. Do not post "
+"illegal products, misleading content or other people's data without "
+"permission."
+
+msgid "Publică primul anunț"
+msgstr "Post the first listing"
+
+msgid "Pune un anunț gratuit"
+msgstr "Post a free listing"
+
+msgid "Până la 10 imagini în format JPEG, PNG sau WebP."
+msgstr "Up to 10 images in JPEG, PNG or WebP format."
+
+msgid ""
+"Păstrează lucrurile care îți plac, vorbește cu vânzătorii și dă un nou "
+"început lucrurilor tale."
+msgstr ""
+"Save things you like, talk to sellers and give your things a new beginning."
+
+msgid ""
+"Păstrează parola și codurile de autentificare confidențiale. Ești "
+"responsabil pentru conținutul pe care îl publici și pentru modul în care "
+"folosești mesageria."
+msgstr ""
+"Keep your password and authentication codes private. You are responsible for"
+" your published content and how you use messaging."
+
+msgid "Raportare și moderare"
+msgstr "Reporting and moderation"
+
+msgid "Regulile de bază pentru folosirea marketplace-ului."
+msgstr "The basic rules for using the marketplace."
+
+msgid "Relevanță"
+msgstr "Relevance"
+
+msgid "Renunță"
+msgstr "Cancel"
+
+msgid "Rezultatele căutării"
+msgstr "Search results"
+
+msgid "Sari la conținut"
+msgstr "Skip to content"
+
+msgid ""
+"Scrie un titlu clar, alege categoria potrivită și spune în ce stare se află "
+"produsul."
+msgstr ""
+"Write a clear title, choose the right category and describe the product's "
+"condition."
+
+msgid "Statistici vânzător"
+msgstr "Seller insights"
+
+msgid "Suntem aici"
+msgstr "We're here"
+
+msgid "Să ne cunoaștem"
+msgstr "Let's get acquainted"
+
+msgid "Termeni de utilizare"
+msgstr "Terms of use"
+
+msgid "Termeni și condiții"
+msgstr "Terms and conditions"
+
+msgid "Titlu A–Z"
+msgstr "Title A–Z"
+
+msgid "Titlu Z–A"
+msgstr "Title Z–A"
+
+msgid "Toată România"
+msgstr "All of Romania"
+
+msgid ""
+"Trimite-ne linkul anunțului și o scurtă descriere a problemei. Pentru "
+"conținut suspect poți folosi și opțiunea de raportare din pagina anunțului."
+msgstr ""
+"Send us the listing link and a short description of the problem. You can "
+"also use the reporting option on the listing page for suspicious content."
+
+msgid "Un anunț bun e simplu."
+msgstr "A good listing is simple."
+
+msgid ""
+"Un loc pentru lucrurile de care ai nevoie și cele care merită un nou "
+"început."
+msgstr "A place for things you need and things ready for a new beginning."
+
+msgid "Un loc pentru lucrurile tale. Și pentru tine."
+msgstr "A place for your things. And for you."
+
+msgid "Un marketplace local pentru lucrurile care mai au multe de oferit."
+msgstr "A local marketplace for things that still have a lot to offer."
+
+msgid "Un nou început pentru lucrurile tale."
+msgstr "A new beginning for your things."
+
+msgid "Un proiect care crește"
+msgstr "A growing project"
+
+msgid "Următoarea descoperire începe aici."
+msgstr "Your next discovery starts here."
+
+msgid "Următor"
+msgstr "Next"
+
+msgid "Vezi fotografia"
+msgstr "View photo"
+
+msgid "Vorbești direct cu vânzătorul"
+msgstr "Talk directly to the seller"
+
+msgid "politica de confidențialitate"
+msgstr "privacy policy"
+
+msgid "termenii de utilizare"
+msgstr "terms of use"
+
+msgid "În prim-plan"
+msgstr "In the spotlight"
+
+msgid ""
+"Încearcă alte cuvinte sau lărgește căutarea. Următoarea descoperire poate fi"
+" aproape."
+msgstr ""
+"Try other words or broaden your search. Your next discovery could be close."
+
+msgid "Începe de aici"
+msgstr "Start here"
+
+msgid "Întreabă vânzătorul despre detalii înainte de a cumpăra."
+msgstr "Ask the seller about the details before buying."
+
+msgid "Șterge filtrele"
+msgstr "Clear filters"
+
+msgid "Ține-mă minte"
+msgstr "Remember me"
+
+msgid "Rezultate pentru „%(search_query)s”"
+msgstr "Results for “%(search_query)s”"
+
+msgid "%(counter)s anunț disponibil"
+msgid_plural "%(counter)s anunțuri disponibile"
+msgstr[0] "%(counter)s listing available"
+msgstr[1] "%(counter)s listings available"

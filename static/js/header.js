@@ -1,4 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.account-menu, .mobile-menu').forEach(function (menu) {
+        document.addEventListener('click', function (event) {
+            if (!menu.contains(event.target)) menu.open = false;
+        });
+        menu.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); }
+        });
+    });
     const badge = document.getElementById('unread-count');
     if (!badge) {
         return;
@@ -15,9 +23,9 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 if (data.unread_count > 0) {
                     badge.textContent = data.unread_count;
-                    badge.style.display = 'flex';
+                    badge.hidden = false;
                 } else {
-                    badge.style.display = 'none';
+                    badge.hidden = true;
                 }
             })
             .catch(error => {

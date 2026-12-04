@@ -1,73 +1,21 @@
 {% extends 'base_auth.html' %}
-{% load static i18n %}
-
-{% block title %}{% trans "Autentificare" %} - Micu's Market{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/auth.css' %}">
-{% endblock %}
-
+{% load i18n %}
+{% block title %}{% trans "Autentificare" %} — Micu's Market{% endblock %}
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <div class="auth-header">
-            <h1><i class="fas fa-sign-in-alt"></i> {% trans "Conectează-te" %}</h1>
-            <p>{% trans "Bine ai revenit! Accesează-ți contul." %}</p>
-        </div>
-        
-        <form method="post" class="auth-form" action="{% url 'account_login' %}">
-            {% csrf_token %}
-            
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
-                </div>
-            {% endif %}
-            
-            <div class="form-group">
-                <label for="id_login">
-                    <i class="fas fa-envelope"></i> Email
-                </label>
-                <input type="email" name="login" id="id_login" class="form-control" placeholder="{% trans 'Adresa ta de email' %}" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="id_password">
-                    <i class="fas fa-lock"></i> {% trans "Parolă" %}
-                </label>
-                <div style="position: relative;">
-                    <input type="password" name="password" id="id_password" class="form-control" placeholder="{% trans 'Parola ta' %}" data-no-meter="1" required>
-                    <button type="button" id="toggle_password_btn" data-password-toggle-target="id_password"
-                 style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #718096; cursor: pointer;">
-                        <i class="fas fa-eye password-toggle-icon"></i>
-                    </button>
-
-                </div> 
-            </div>
-            
-            <div class="form-check">
-                <input type="checkbox" name="remember" id="id_remember"> 
-                <label for="id_remember">{% trans "Reține-mă" %}</label>
-                <a href="{% url 'account_reset_password' %}" style="margin-left: auto;">{% trans "Parolă uitată?" %}</a>
-            </div>
-            
-            <button type="submit" class="btn btn-primary btn-block">
-                <i class="fas fa-arrow-right"></i> {% trans "Intră în cont" %}
-            </button>
-        </form>
-
-        <div class="auth-footer">
-            <p>{% trans "Cont nou?" %} <a href="{% url 'account_signup' %}">{% trans "Înregistrează-te" %}</a></p>
+    <div class="auth-container">
+        <aside class="auth-story"><p class="eyebrow">{% trans "Bine ai revenit" %}</p><h2>{% trans "Următoarea descoperire începe aici." %}</h2><p>{% trans "Păstrează lucrurile care îți plac, vorbește cu vânzătorii și dă un nou început lucrurilor tale." %}</p><span class="auth-story__signature">{% trans "Lucruri bune. Oameni aproape." %}</span></aside>
+        <div class="auth-card">
+            <div class="auth-header"><p class="eyebrow">{% trans "Contul tău" %}</p><h1>{% trans "Intră în cont" %}</h1><p>{% trans "Ne bucurăm să te vedem din nou." %}</p></div>
+            <form method="post" class="auth-form" action="{% url 'account_login' %}">
+                {% csrf_token %}
+                {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+                {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="form-group"><label for="id_login">{% trans "Adresa de email" %}</label><input type="email" name="login" id="id_login" class="form-control" value="{{ form.login.value|default_if_none:'' }}" placeholder="email@exemplu.ro" autocomplete="username" required>{% if form.login.errors %}<div class="field-errors">{{ form.login.errors }}</div>{% endif %}</div>
+                <div class="form-group"><label for="id_password">{% trans "Parolă" %}</label><div class="password-field"><input type="password" name="password" id="id_password" class="form-control" placeholder="{% trans 'Parola ta' %}" autocomplete="current-password" required><button type="button" class="password-toggle" data-password-toggle-target="id_password" aria-label="{% trans 'Arată sau ascunde parola' %}" aria-controls="id_password" aria-pressed="false"><i class="fas fa-eye password-toggle-icon" aria-hidden="true"></i></button></div>{% if form.password.errors %}<div class="field-errors">{{ form.password.errors }}</div>{% endif %}</div>
+                <div class="form-check"><input type="checkbox" name="remember" id="id_remember"{% if form.remember.value %} checked{% endif %}><label for="id_remember">{% trans "Ține-mă minte" %}</label><a class="forgot-link" href="{% url 'account_reset_password' %}">{% trans "Ai uitat parola?" %}</a></div>
+                <button type="submit" class="btn btn-primary btn-block">{% trans "Intră în cont" %}</button>
+            </form>
+            <div class="auth-footer"><p>{% trans "Nu ai încă un cont?" %} <a href="{% url 'account_signup' %}{% if redirect_field_value %}?{{ redirect_field_name }}={{ redirect_field_value|urlencode }}{% endif %}">{% trans "Creează un cont" %}</a></p></div>
         </div>
     </div>
-</div>
-
-{% endblock %}
-
-{% block extra_js %}
-{{ block.super }}
-<script src="{% static 'js/auth.js' %}"></script>
-<script src="{% static 'js/password-toggle.js' %}"></script>
 {% endblock %}

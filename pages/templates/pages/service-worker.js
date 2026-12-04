@@ -1,12 +1,12 @@
 {% load static %}
-const CACHE_NAME = "micu-market-v1";
+const CACHE_NAME = "micu-market-v2";
 const OFFLINE_URL = "{% url 'offline' %}";
 const STATIC_ASSETS = [
   OFFLINE_URL,
   "{% static 'css/style.css' %}",
-  "{% static 'css/base.css' %}",
-  "{% static 'css/header.css' %}",
-  "{% static 'css/buttons.css' %}",
+  "{% static 'css/tokens.css' %}",
+  "{% static 'css/market.css' %}",
+  "{% static 'css/home.css' %}",
   "{% static 'images/favicon.svg' %}"
 ];
 

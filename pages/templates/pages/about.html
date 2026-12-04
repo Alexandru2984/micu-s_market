@@ -1,11 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pages/about</title>
-</head>
-<body>
-    <h1>pages/about</h1>
-</body>
-</html>
+{% extends 'base.html' %}{% load i18n %}{% block title %}{% trans "Despre proiect" %} — Micu's Market{% endblock %}{% block content %}<article class="container information-page"><p class="eyebrow">Micu's Market</p><h1>{% trans "Lucruri bune. Oameni aproape." %}</h1><p class="information-lead">{% trans "Un marketplace local pentru lucrurile care mai au multe de oferit." %}</p><h2>{% trans "De la un om la altul" %}</h2><p>{% trans "Aici poți să publici ce nu mai folosești, să cauți ce îți trebuie și să vorbești direct cu persoana din spatele anunțului. Electronice, obiecte pentru casă, haine, cărți sau un hobby nou — toate își pot găsi locul." %}</p><h2>{% trans "Un proiect care crește" %}</h2><p>{% trans "Micu's Market este dezvoltat de Dragne Alexandru Mihai. Ideile, întrebările și problemele întâlnite sunt binevenite." %}</p><a class="btn btn-primary" href="{% url 'pages:contact' %}">{% trans "Hai să vorbim" %}</a></article>{% endblock %}

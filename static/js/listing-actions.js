@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     document.querySelectorAll('[data-main-image-src]').forEach(thumbnail => {
-        thumbnail.addEventListener('click', function() {
+        (thumbnail.closest('.thumbnail-button') || thumbnail).addEventListener('click', function() {
             const mainImage = document.getElementById('mainImage');
             if (!mainImage) {
                 return;

@@ -1,90 +1,21 @@
 {% extends 'base_auth.html' %}
-{% load static i18n %}
-
-{% block title %}{% trans "Înregistrare" %} - Micu's Market{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/auth.css' %}">
-{% endblock %}
-
+{% load i18n %}
+{% block title %}{% trans "Creează un cont" %} — Micu's Market{% endblock %}
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <div class="auth-header">
-            <h1><i class="fas fa-user-plus"></i> {% trans "Cont nou" %}</h1>
-            <p>{% trans "Alătură-te comunității Micu's Market!" %}</p>
-        </div>
-        
-        <form method="post" class="auth-form" action="{% url 'account_signup' %}">
-            {% csrf_token %}
-            
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {% for error in form.non_field_errors %}
-                        <p>{{ error }}</p>
-                    {% endfor %}
-                </div>
-            {% endif %}
-            
-            <div class="form-group">
-                <label for="id_email">
-                    <i class="fas fa-envelope"></i> Email
-                </label>
-                <input type="email" name="email" id="id_email" class="form-control" placeholder="email@exemplu.com" required>
-            </div>
-            
-            <div class="form-group">
-                <label for="id_password1">
-                    <i class="fas fa-lock"></i> {% trans "Parolă" %}
-                </label>
-                <div style="position: relative;">
-                    <input type="password" name="password1" id="id_password1" class="form-control" placeholder="{% trans 'Minimum 8 caractere' %}" required>
-                    <button type="button" data-password-toggle-target="id_password1"
-                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #718096; cursor: pointer;">
-                        <i class="fas fa-eye password-toggle-icon"></i>
-                    </button>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="id_password2">
-                    <i class="fas fa-shield-alt"></i> {% trans "Confirmă parola" %}
-                </label>
-                <div style="position: relative;">
-                    <input type="password" name="password2" id="id_password2" class="form-control" placeholder="{% trans 'Repetă parola' %}" required>
-                    <button type="button" data-password-toggle-target="id_password2"
-                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #718096; cursor: pointer;">
-                        <i class="fas fa-eye password-toggle-icon"></i>
-                    </button>
-                </div>
-            </div>
-            
-            <div style="margin-bottom: 1rem; padding: 1rem; background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border-radius: 8px; font-size: 0.875rem; color: #4a5568; border-left: 4px solid #667eea;">
-                <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
-                    <i class="fas fa-star" style="color: #667eea; margin-right: 0.5rem;"></i>
-                    <strong>{% trans "Beneficiile contului:" %}</strong>
-                </div>
-                <ul style="margin: 0; padding-left: 1.5rem; line-height: 1.6;">
-                    <li>{% trans "Publici anunțuri gratuit" %}</li>
-                    <li>{% trans "Chat direct cu vânzătorii" %}</li>
-                    <li>{% trans "Salvezi anunțuri favorite" %}</li>
-                    <li>{% trans "Review-uri și rating" %}</li>
-                </ul>
-            </div>
-            
-            <button type="submit" class="btn btn-primary btn-block">
-                <i class="fas fa-rocket"></i> {% trans "Creează contul" %}
-            </button>
-        </form>
-
-        <div class="auth-footer">
-            <p>{% trans "Ai deja cont?" %} <a href="{% url 'account_login' %}">{% trans "Conectează-te" %}</a></p>
+    <div class="auth-container">
+        <aside class="auth-story"><p class="eyebrow">{% trans "Bun venit în comunitate" %}</p><h2>{% trans "Un loc pentru lucrurile tale. Și pentru tine." %}</h2><p>{% trans "Publică anunțuri gratuit, salvează ce îți place și discută direct cu oamenii din spatele anunțurilor." %}</p><span class="auth-story__signature">{% trans "Lucruri bune. Oameni aproape." %}</span></aside>
+        <div class="auth-card">
+            <div class="auth-header"><p class="eyebrow">{% trans "Să ne cunoaștem" %}</p><h1>{% trans "Creează un cont" %}</h1><p>{% trans "Câteva detalii și ești gata de explorat." %}</p></div>
+            <form method="post" class="auth-form" action="{% url 'account_signup' %}">
+                {% csrf_token %}{% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+                {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="form-group"><label for="id_email">{% trans "Adresa de email" %}</label><input type="email" name="email" id="id_email" class="form-control" value="{{ form.email.value|default_if_none:'' }}" placeholder="email@exemplu.ro" autocomplete="email" required>{% if form.email.errors %}<div class="field-errors">{{ form.email.errors }}</div>{% endif %}</div>
+                <div class="form-group"><label for="id_password1">{% trans "Parolă" %}</label><div class="password-field"><input type="password" name="password1" id="id_password1" class="form-control" placeholder="{% trans 'Cel puțin 8 caractere' %}" autocomplete="new-password" minlength="8" aria-describedby="password-help" required><button type="button" class="password-toggle" data-password-toggle-target="id_password1" aria-label="{% trans 'Arată sau ascunde parola' %}" aria-controls="id_password1" aria-pressed="false"><i class="fas fa-eye password-toggle-icon" aria-hidden="true"></i></button></div><p class="form-text" id="password-help">{% trans "Folosește o parolă unică, diferită de cea a adresei de email." %}</p>{% if form.password1.errors %}<div class="field-errors">{{ form.password1.errors }}</div>{% endif %}</div>
+                <div class="form-group"><label for="id_password2">{% trans "Confirmă parola" %}</label><div class="password-field"><input type="password" name="password2" id="id_password2" class="form-control" placeholder="{% trans 'Repetă parola' %}" autocomplete="new-password" required><button type="button" class="password-toggle" data-password-toggle-target="id_password2" aria-label="{% trans 'Arată sau ascunde parola' %}" aria-controls="id_password2" aria-pressed="false"><i class="fas fa-eye password-toggle-icon" aria-hidden="true"></i></button></div>{% if form.password2.errors %}<div class="field-errors">{{ form.password2.errors }}</div>{% endif %}</div>
+                <p class="auth-legal">{% trans "Prin crearea contului accepți" %} <a href="{% url 'pages:terms' %}">{% trans "termenii de utilizare" %}</a>. {% trans "Află cum îți prelucrăm datele în" %} <a href="{% url 'pages:privacy' %}">{% trans "politica de confidențialitate" %}</a>.</p>
+                <button type="submit" class="btn btn-primary btn-block">{% trans "Creează contul" %}</button>
+            </form>
+            <div class="auth-footer"><p>{% trans "Ai deja un cont?" %} <a href="{% url 'account_login' %}{% if redirect_field_value %}?{{ redirect_field_name }}={{ redirect_field_value|urlencode }}{% endif %}">{% trans "Intră în cont" %}</a></p></div>
         </div>
     </div>
-</div>
-
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'js/auth.js' %}"></script>
 {% endblock %}

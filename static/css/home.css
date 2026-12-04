@@ -1,0 +1,330 @@
+.home-page .main-content {
+    padding-top: 0;
+}
+
+.market-hero {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: center;
+    gap: 5rem;
+    padding-block: 4.5rem 3rem;
+}
+
+.hero-copy .eyebrow {
+    margin-bottom: 1.3rem;
+}
+
+.hero-copy h1 {
+    font-size: clamp(2.75rem,5.3vw,4.35rem);
+    font-weight: 650;
+    letter-spacing: -.065em;
+    line-height: 1.08;
+}
+
+.hero-copy h1 span {
+    color: var(--accent);
+}
+
+.hero-description {
+    max-width: 450px;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    margin-top: 1.5rem;
+}
+
+.hero-note {
+    justify-self: end;
+    padding: 2rem;
+    width: 100%;
+    max-width: 345px;
+    border-left: 1px solid var(--border-strong);
+}
+
+.hero-note__symbol {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    transform: rotate(-20deg);
+}
+
+.hero-note p {
+    color: var(--text-muted);
+    font-size: .9375rem;
+    line-height: 1.8;
+}
+
+.hero-note strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.hero-note a {
+    display: inline-block;
+    font-size: .875rem;
+    font-weight: 650;
+    margin-top: 1.25rem;
+}
+
+.discovery-search {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr auto;
+    gap: 1rem;
+    background: var(--surface);
+    padding: .65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 16px #163b2307;
+}
+
+.discovery-search__field {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: .3rem 1rem;
+    min-width: 0;
+}
+
+.discovery-search__field > i {
+    color: var(--accent);
+}
+
+.discovery-search__field > div {
+    min-width: 0;
+    width: 100%;
+}
+
+.discovery-search__field label {
+    font-size: .8125rem;
+    font-weight: 650;
+    display: block;
+}
+
+.discovery-search__field input {
+    display: block;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: .9375rem;
+    width: 100%;
+    padding: .2rem 0;
+    min-height: 30px;
+}
+
+.discovery-search__field input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+.discovery-search__field input:focus {
+    outline: none;
+}
+
+.discovery-search__field:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-radius: 3px;
+}
+
+.discovery-search__location {
+    border-left: 1px solid var(--border);
+}
+
+.discovery-search > .btn {
+    padding-inline: 1.75rem;
+}
+
+.market-categories {
+    padding-block: 3.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.market-category-grid {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 1rem;
+    row-gap: 1.75rem;
+}
+
+.market-category {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: var(--text);
+    text-decoration: none;
+    min-width: 0;
+    padding: .5rem .25rem;
+}
+
+.market-category__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    font-size: 1.5rem;
+    margin-bottom: .8rem;
+    transition: background var(--transition);
+}
+
+.market-category:hover .market-category__icon {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.market-category__name {
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.market-category__count {
+    font-size: .75rem;
+    color: var(--text-muted);
+    margin-top: .25rem;
+}
+
+.market-section {
+    padding-top: 3.5rem;
+}
+
+.sell-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3rem;
+    padding: 2.5rem;
+    margin-top: 4rem;
+    background: var(--accent-soft);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+}
+
+.sell-banner h2 {
+    font-size: clamp(1.5rem,2.5vw,1.9rem);
+    font-weight: 600;
+}
+
+.sell-banner p:not(.eyebrow) {
+    color: var(--text-muted);
+    font-size: .9375rem;
+    margin-top: .8rem;
+    max-width: 520px;
+}
+
+.sell-banner > .btn {
+    flex-shrink: 0;
+}
+
+.market-principles {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 2rem 0;
+}
+
+.market-principles p {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    font-size: .8125rem;
+    color: var(--text-muted);
+}
+
+.market-principles i {
+    color: var(--accent);
+    font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+    .market-hero {
+        gap: 2rem;
+    }
+    .market-category-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
+    }
+    .hero-note {
+        padding: 1.5rem;
+    }
+    .discovery-search {
+        grid-template-columns: 1.5fr 1fr;
+    }
+    .discovery-search > .btn {
+        grid-column: 1/-1;
+    }
+    .sell-banner {
+        gap: 1.5rem;
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .market-hero {
+        display: block;
+        padding-block: 2.5rem 2rem;
+    }
+    .hero-copy h1 {
+        font-size: clamp(2.5rem,10vw,3.8rem);
+    }
+    .hero-description {
+        font-size: 1rem;
+        margin-top: 1.25rem;
+    }
+    .hero-note {
+        display: none;
+    }
+    .discovery-search {
+        grid-template-columns: 1fr;
+        gap: .5rem;
+    }
+    .discovery-search__location {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        padding-top: .8rem;
+    }
+    .discovery-search__field {
+        padding-inline: .65rem;
+    }
+    .discovery-search > .btn {
+        min-height: 50px;
+    }
+    .market-category-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 1rem .5rem;
+    }
+    .market-category__icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        font-size: 1.2rem;
+    }
+    .market-categories {
+        padding-block: 2.5rem;
+    }
+    .market-section {
+        padding-top: 2.5rem;
+    }
+    .sell-banner {
+        align-items: start;
+        flex-direction: column;
+        padding: 1.5rem;
+        margin-top: 2.5rem;
+    }
+    .sell-banner > .btn {
+        width: 100%;
+    }
+    .market-principles {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}

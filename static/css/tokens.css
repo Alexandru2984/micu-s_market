@@ -1,6 +1,6 @@
 /* ============================================================================
    Design tokens — the foundation of the design system (Micu's Market)
-   Style: modern marketplace, clean. Accent: teal.
+   Style: modern marketplace, clean. Accent: forest green.
    Light = :root, Dark = [data-theme="dark"].
    This file loads FIRST; the rest of the CSS consumes the variables defined here.
    ============================================================================ */
@@ -9,23 +9,23 @@
     color-scheme: light;
 
     /* Surfaces / backgrounds */
-    --bg: #f6f7f9;
+    --bg: #f8f9f7;
     --surface: #ffffff;
-    --surface-2: #f1f3f5;
-    --surface-3: #e9ecef;
-    --border: #e4e7eb;
-    --border-strong: #d3d8df;
+    --surface-2: #f0f3ef;
+    --surface-3: #e7ece7;
+    --border: #dfe5df;
+    --border-strong: #cad4cb;
 
     /* Text */
-    --text: #14181f;
-    --text-muted: #5f6b7a;
-    --text-subtle: #8b94a2;
+    --text: #202b25;
+    --text-muted: #5e6b62;
+    --text-subtle: #69766e;
 
     /* Accent (teal) */
-    --accent: #14b8a6;
-    --accent-hover: #0f9e8e;
-    --accent-active: #0c8377;
-    --accent-soft: #d6f3ef;
+    --accent: #1c5947;
+    --accent-hover: #143f33;
+    --accent-active: #103329;
+    --accent-soft: #e4eee6;
     --accent-contrast: #ffffff;
 
     /* Semantic */
@@ -40,9 +40,9 @@
 
     /* Chat bubbles */
     --bubble-received-bg: #ffffff;
-    --bubble-received-text: #14181f;
-    --bubble-received-border: #e4e7eb;
-    --bubble-sent-bg: #14b8a6;
+    --bubble-received-text: #202b25;
+    --bubble-received-border: #dfe5df;
+    --bubble-sent-bg: #1c5947;
     --bubble-sent-text: #ffffff;
 
     /* Spacing (4px scale) */
@@ -56,10 +56,10 @@
     --space-8: 3rem;
 
     /* Radii */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
     --radius-full: 9999px;
 
     /* Shadows (soft) */
@@ -81,7 +81,7 @@
     --transition-slow: 250ms ease;
 
     /* Layout */
-    --container-max: 1200px;
+    --container-max: 1280px;
     --z-header: 100;
     --z-dropdown: 200;
     --z-modal: 1000;
@@ -91,22 +91,22 @@
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --bg: #0f1318;
-    --surface: #181d24;
-    --surface-2: #20262f;
-    --surface-3: #2a313b;
-    --border: #2a313b;
-    --border-strong: #3a424e;
+    --bg: #111a15;
+    --surface: #1a251e;
+    --surface-2: #223027;
+    --surface-3: #303e34;
+    --border: #303e34;
+    --border-strong: #49594d;
 
-    --text: #e7eaef;
-    --text-muted: #9aa4b2;
-    --text-subtle: #6b7480;
+    --text: #eaf0e9;
+    --text-muted: #afbdaf;
+    --text-subtle: #a0b09f;
 
-    --accent: #2dd4bf;
-    --accent-hover: #5eead4;
-    --accent-active: #14b8a6;
-    --accent-soft: #123733;
-    --accent-contrast: #04201d;
+    --accent: #afd89d;
+    --accent-hover: #c6e8b7;
+    --accent-active: #1c5947;
+    --accent-soft: #293e2b;
+    --accent-contrast: #142316;
 
     --danger: #f0686c;
     --danger-soft: #3a1d1f;
@@ -117,11 +117,11 @@
     --info: #6da3f5;
     --info-soft: #16243c;
 
-    --bubble-received-bg: #20262f;
-    --bubble-received-text: #e7eaef;
-    --bubble-received-border: #2a313b;
-    --bubble-sent-bg: #14b8a6;
-    --bubble-sent-text: #04201d;
+    --bubble-received-bg: #223027;
+    --bubble-received-text: #eaf0e9;
+    --bubble-received-border: #303e34;
+    --bubble-sent-bg: #1c5947;
+    --bubble-sent-text: #142316;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);

@@ -1,53 +1,32 @@
 {% load static i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'ro' }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Micu's Market{% endblock %}</title>
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
-    <link rel="shortcut icon" href="{% static 'images/favicon.svg' %}">
-
-    <script src="{% static 'js/theme-boot.js' %}"></script>
-
-    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base_auth.css' %}">
-    {% block extra_css %}{% endblock %}
-    {% block extra_js %}{% endblock%}
-    <script src="{% static 'js/password-toggle.js' %}"></script>
-    <script src="{% static 'js/theme.js' %}" defer></script>
-</head>
-<body>
-    <!-- Simple Header for Auth Pages -->
-    <header class="auth-simple-header">
-        <div class="container">
-            <a href="{% url 'listings:home' %}">
-                <h1>🏪 Micu's Market</h1>
-            </a>
-        </div>
-    </header>
-
-    <main>
-        <!-- Messages -->
-        {% if messages %}
-            <div class="auth-messages">
-                {% for message in messages %}
-                    <div class="auth-message {{ message.tags }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        
-        {% block content %}{% endblock %}
-    </main>
-    
-    <!-- Simple Footer -->
-    <footer class="auth-simple-footer">
-        <p>&copy; 2025 Micu's Market. {% trans "Toate drepturile rezervate." %}</p>
-    </footer>
-</body>
+    <head>
+        <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Micu's Market{% endblock %}</title>
+        <meta name="robots" content="noindex,follow"><meta name="theme-color" content="#153f35">
+        <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+        <script src="{% static 'js/theme-boot.js' %}"></script>
+        <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+        <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        <link rel="stylesheet" href="{% static 'css/market.css' %}">
+        {% block extra_css %}{% endblock %}
+        <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+        <script src="{% static 'js/theme.js' %}" defer></script>
+        <script src="{% static 'js/password-toggle.js' %}" defer></script>
+    </head>
+    <body class="auth-page">
+        <a class="skip-link" href="#main-content">{% trans "Sari la conținut" %}</a>
+        <header class="auth-simple-header container">
+            <a class="brand" href="{% url 'listings:home' %}"><span class="brand-mark" aria-hidden="true">m<span>.</span></span><span class="brand-name">micu's<span>market</span></span></a>
+            <div class="auth-header-tools"><a class="text-link" href="{% url 'listings:list' %}">{% trans "Explorează anunțurile" %}</a><button type="button" class="icon-button" data-theme-toggle aria-label="{% trans 'Comută tema' %}" aria-pressed="false"><i class="fas fa-moon" aria-hidden="true"></i></button></div>
+        </header>
+        <main id="main-content" tabindex="-1">
+            {% if messages %}<div class="auth-messages">{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="auth-simple-footer"><p>© {% now "Y" %} Micu's Market</p><a href="{% url 'pages:privacy' %}">{% trans "Confidențialitate" %}</a><a href="{% url 'pages:contact' %}">{% trans "Ai nevoie de ajutor?" %}</a></footer>
+        {% block extra_js %}{% endblock %}
+    </body>
 </html>

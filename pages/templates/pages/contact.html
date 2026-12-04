@@ -1,11 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pages/contact</title>
-</head>
-<body>
-    <h1>pages/contact</h1>
-</body>
-</html>
+{% extends 'base.html' %}{% load i18n %}{% block title %}{% trans "Contact și ajutor" %} — Micu's Market{% endblock %}{% block content %}<article class="container information-page"><p class="eyebrow">{% trans "Suntem aici" %}</p><h1>{% trans "Hai să vorbim." %}</h1><p class="information-lead">{% trans "Ai o întrebare, o idee sau ai întâmpinat o problemă? Scrie-ne." %}</p><a class="contact-email" href="mailto:contact@micutu.com">contact@micutu.com</a><h2>{% trans "Ai nevoie de ajutor cu un anunț?" %}</h2><p>{% trans "Trimite-ne linkul anunțului și o scurtă descriere a problemei. Pentru conținut suspect poți folosi și opțiunea de raportare din pagina anunțului." %}</p><h2>{% trans "Contul și datele tale" %}</h2><p>{% trans "Pentru întrebări despre cont, acces sau datele personale, scrie de pe adresa folosită la înregistrare. Nu trimite parole sau coduri de autentificare." %}</p><a class="text-link" href="{% url 'pages:privacy' %}">{% trans "Informații despre confidențialitate" %}</a></article>{% endblock %}

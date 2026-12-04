@@ -1,83 +1,81 @@
 {% load static i18n %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'ro' }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Micu's Market{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}{% trans "Micu's Market este marketplace-ul pentru anunțuri locale, cumpărături sigure și vânzări rapide în România." %}{% endblock %}">
-    <meta name="robots" content="{% block meta_robots %}index,follow{% endblock %}">
-    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
-    <meta property="og:site_name" content="Micu's Market">
-    <meta property="og:title" content="{% block og_title %}Micu's Market{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}{% trans "Anunțuri locale, vânzători verificați și cumpărături rapide în România." %}{% endblock %}">
-    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
-    {% block og_image %}{% endblock %}
-    <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
-    <meta name="twitter:title" content="{% block twitter_title %}Micu's Market{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}{% trans "Anunțuri locale, vânzători verificați și cumpărături rapide în România." %}{% endblock %}">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
-    <link rel="shortcut icon" href="{% static 'images/favicon.svg' %}">
-    <link rel="manifest" href="{% url 'manifest' %}">
-    <meta name="theme-color" content="#14b8a6">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Micu's Market{% endblock %}</title>
+        <meta name="description" content="{% block meta_description %}{% trans "Micu's Market este marketplace-ul pentru anunțuri locale, cumpărături sigure și vânzări rapide în România." %}{% endblock %}">
+        <meta name="robots" content="{% block meta_robots %}index,follow{% endblock %}">
+        <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+        <meta property="og:site_name" content="Micu's Market">
+        <meta property="og:title" content="{% block og_title %}Micu's Market{% endblock %}">
+        <meta property="og:description" content="{% block og_description %}{% trans "Anunțuri locale, vânzători verificați și cumpărături rapide în România." %}{% endblock %}">
+        <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+        <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+        {% block og_image %}{% endblock %}
+        <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
+        <meta name="twitter:title" content="{% block twitter_title %}Micu's Market{% endblock %}">
+        <meta name="twitter:description" content="{% block twitter_description %}{% trans "Anunțuri locale, vânzători verificați și cumpărături rapide în România." %}{% endblock %}">
 
-    <script src="{% static 'js/theme-boot.js' %}"></script>
+    <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+        <link rel="shortcut icon" href="{% static 'images/favicon.svg' %}">
+        <link rel="manifest" href="{% url 'manifest' %}">
+        <meta name="theme-color" content="#153f35">
+
+        <script src="{% static 'js/theme-boot.js' %}"></script>
 
     <!-- Font Awesome for icons (self-hosted) -->
-    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+        <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
 
     <!-- Our CSS -->
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
-    <link rel="stylesheet" href="{% static 'css/header.css' %}">
-    <link rel="stylesheet" href="{% static 'css/buttons.css' %}">
-    
-    {% block extra_css %}{% endblock %}
-    {% block structured_data %}{% endblock %}
-</head>
-<body class="{% block body_class %}{% endblock %}">
-    {% include "partials/header.html" %}
-    
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-    
-    <main class="main-content">
-        {% block content %}{% endblock %}
-    </main>
-    
-    {% include "partials/footer.html" %}
+        <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
-    <div class="cookie-consent" id="cookieConsent" hidden>
-        <div class="cookie-consent__text">
-            {% url 'pages:privacy' as privacy_url %}
-            {% blocktrans %}Folosim cookie-uri esențiale pentru autentificare, securitate și preferințe. Detalii în
-            <a href="{{ privacy_url }}">politica de confidențialitate</a>.{% endblocktrans %}
+        {% block extra_css %}{% endblock %}
+        <link rel="stylesheet" href="{% static 'css/market.css' %}">
+        {% block structured_data %}{% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        <a class="skip-link" href="#main-content">{% trans "Sari la conținut" %}</a>
+        {% include "partials/header.html" %}
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <main class="main-content" id="main-content" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+
+        {% include "partials/footer.html" %}
+
+        <div class="cookie-consent" id="cookieConsent" hidden>
+            <div class="cookie-consent__text">
+                {% url 'pages:privacy' as privacy_url %}
+                {% blocktrans %}Folosim cookie-uri esențiale pentru autentificare, securitate și preferințe. Detalii în
+                    <a href="{{ privacy_url }}">politica de confidențialitate</a>.{% endblocktrans %}
+            </div>
+            <button type="button" class="cookie-consent__button" id="cookieConsentAccept">{% trans "Accept" %}</button>
         </div>
-        <button type="button" class="cookie-consent__button" id="cookieConsentAccept">{% trans "Accept" %}</button>
-    </div>
-    
+
     <!-- JavaScript -->
-    <script src="{% static 'js/image-compression.js' %}"></script>
-    <script src="{% static 'js/detail.js' %}"></script>
-    <script src="{% static 'js/modals.js' %}"></script>
-    <script src="{% static 'js/pwa.js' %}" defer></script>
-    <script src="{% static 'js/header.js' %}" defer></script>
-    <script src="{% static 'js/confirm-submit.js' %}" defer></script>
-    <script src="{% static 'js/cookie-consent.js' %}" defer></script>
-    <script src="{% static 'js/theme.js' %}" defer></script>
-    {% if user.is_authenticated %}<script src="{% static 'js/notifications.js' %}" defer></script>{% endif %}
-    {% block extra_js %}{% endblock %}
-</body>
+        <script src="{% static 'js/image-compression.js' %}"></script>
+        <script src="{% static 'js/detail.js' %}"></script>
+        <script src="{% static 'js/modals.js' %}"></script>
+        <script src="{% static 'js/pwa.js' %}" defer></script>
+        <script src="{% static 'js/header.js' %}" defer></script>
+        <script src="{% static 'js/confirm-submit.js' %}" defer></script>
+        <script src="{% static 'js/cookie-consent.js' %}" defer></script>
+        <script src="{% static 'js/theme.js' %}" defer></script>
+        {% if user.is_authenticated %}<script src="{% static 'js/notifications.js' %}" defer></script>{% endif %}
+        {% block extra_js %}{% endblock %}
+    </body>
 </html>

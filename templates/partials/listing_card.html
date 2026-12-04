@@ -1,0 +1,16 @@
+{% load i18n %}
+<a href="{% url 'listings:detail' listing.slug %}" class="listing-card">
+    <div class="listing-image">
+        {% with image=listing.images.all.0 %}
+            {% if image %}<img src="{{ image.image.url }}" alt="{{ listing.title }}" loading="lazy" decoding="async" width="480" height="360">
+            {% else %}<div class="no-image"><i class="far fa-image" aria-hidden="true"></i><span>{% trans "Fără fotografie" %}</span></div>{% endif %}
+        {% endwith %}
+        {% if listing.is_promoted %}<span class="featured-badge">{% trans "Promovat" %}</span>{% endif %}
+    </div>
+    <div class="listing-card__body">
+        <span class="listing-card__category">{{ listing.category.name|default:'' }}</span>
+        <h3>{{ listing.title }}</h3>
+        <p class="listing-card__price">{{ listing.price|floatformat:"-2g" }} <span>lei</span>{% if listing.negotiable %}<small>{% trans "Negociabil" %}</small>{% endif %}</p>
+        <div class="listing-card__meta"><span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{ listing.city }}</span><time datetime="{{ listing.created_at|date:'c' }}">{{ listing.created_at|date:"d M" }}</time></div>
+    </div>
+</a>

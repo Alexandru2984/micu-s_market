@@ -1,123 +1,40 @@
 {% extends "base.html" %}
 {% load static i18n %}
-
-{% block title %}{% trans "Micu's Market - Marketplace România" %}{% endblock %}
-{% block meta_description %}{% trans "Cumpără și vinde rapid pe Micu's Market: anunțuri locale, categorii populare și produse promovate din România." %}{% endblock %}
-{% block og_title %}{% trans "Micu's Market - Marketplace România" %}{% endblock %}
-{% block og_description %}{% trans "Descoperă anunțuri locale, produse promovate și categorii populare pe Micu's Market." %}{% endblock %}
-{% block twitter_title %}{% trans "Micu's Market - Marketplace România" %}{% endblock %}
-{% block twitter_description %}{% trans "Descoperă anunțuri locale, produse promovate și categorii populare pe Micu's Market." %}{% endblock %}
-
+{% block title %}{% trans "Lucruri bune. Oameni aproape." %} — Micu's Market{% endblock %}
+{% block meta_description %}{% trans "Cumpără și vinde local pe Micu's Market. Descoperă electronice, mobilă, haine și alte lucruri care merită un nou început." %}{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
 {% block content %}
-<div class="container">
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <h1>{% trans "Bine ai venit la Micu's Market!" %}</h1>
-        <p>{% trans "Marketplace-ul tău de încredere pentru cumpărături și vânzări" %}</p>
-
-        <div class="search-box">
-            <form method="GET" action="{% url 'listings:list' %}">
-                <input type="text" name="search" class="search-input" placeholder="{% trans 'Caută produse...' %}" value="{{ request.GET.search }}">
-                <button type="submit" class="search-button">{% trans "Caută" %}</button>
-            </form>
-        </div>
-    </section>
-
-    <!-- Main Categories -->
-    <section class="categories-section">
-        <h2>{% trans "Categorii Populare" %}</h2>
-        <div class="categories-grid">
-            {% for category in categories %}
-            <a href="{% url 'listings:list' %}?category={{ category.slug }}" class="category-card">
-                {% if category.icon %}
-                    <div class="category-icon">
-                        <i class="fas {{ category.icon }}"></i>
-                    </div>
-                {% else %}
-                    <div class="category-icon">
-                        <i class="fas fa-folder"></i>
-                    </div>
-                {% endif %}
-                <div class="category-name">{{ category.name }}</div>
-                {% if category.active_listings_count %}
-                    <div class="category-count">{% blocktrans count counter=category.active_listings_count %}{{ counter }} anunț{% plural %}{{ counter }} anunțuri{% endblocktrans %}</div>
-                {% endif %}
-            </a>
-            {% empty %}
-            <p>{% trans "Nu există categorii încă." %}</p>
-            {% endfor %}
-        </div>
-    </section>
-
-    <!-- Promoted Listings -->
-    {% if featured_listings %}
-    <section class="featured-section">
-        <h2>{% trans "Anunțuri Promovate" %}</h2>
-        <div class="listings-grid">
-            {% for listing in featured_listings %}
-            <a href="{% url 'listings:detail' listing.slug %}" class="listing-card featured">
-                <div class="listing-image">
-                    {% if listing.images.first %}
-                        <img src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}" loading="lazy" decoding="async">
-                    {% else %}
-                        <div class="no-image">📷</div>
-                    {% endif %}
-                    <span class="featured-badge">{% trans "Promovat" %}</span>
-                </div>
-                
-                <div class="listing-info">
-                    <h3>{{ listing.title }}</h3>
-                    <p class="price">{{ listing.price }} Lei</p>
-                    <p class="location">{{ listing.city }}, {{ listing.county }}</p>
-                    <p class="meta">
-                        {{ listing.created_at|date:"d M Y" }} •
-                        {% blocktrans count counter=listing.views_count %}{{ counter }} vizualizare{% plural %}{{ counter }} vizualizări{% endblocktrans %}
-                    </p>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    <!-- Recent Listings -->
-    <section class="recent-section">
-        <h2>{% trans "Anunțuri Recente" %}</h2>
-        <div class="listings-grid">
-            {% for listing in recent_listings %}
-            <a href="{% url 'listings:detail' listing.slug %}" class="listing-card">
-                <div class="listing-image">
-                    {% if listing.images.first %}
-                        <img src="{{ listing.images.first.image.url }}" alt="{{ listing.title }}" loading="lazy" decoding="async">
-                    {% else %}
-                        <div class="no-image">📷</div>
-                    {% endif %}
-                </div>
-                
-                <div class="listing-info">
-                    <h3>{{ listing.title }}</h3>
-                    <p class="price">{{ listing.price }} Lei</p>
-                    <p class="location">{{ listing.city }}, {{ listing.county }}</p>
-                    <p class="meta">
-                        {{ listing.created_at|date:"d M Y" }} •
-                        {% blocktrans count counter=listing.views_count %}{{ counter }} vizualizare{% plural %}{{ counter }} vizualizări{% endblocktrans %}
-                    </p>
-                </div>
-            </a>
-            {% empty %}
-            <div class="empty-state">
-                <h3>{% trans "Nu există anunțuri încă" %}</h3>
-                <p>{% trans "Fii primul care postează un anunț!" %}</p>
-                <a href="{% url 'listings:create' %}" class="btn btn-primary">{% trans "Adaugă Anunț" %}</a>
+    <div class="container">
+        <section class="market-hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow">{% trans "Cumpără și vinde local" %}</p>
+                <h1 id="hero-title">{% trans "Lucruri bune." %}<br><span>{% trans "Oameni aproape." %}</span></h1>
+                <p class="hero-description">{% trans "Ce nu mai folosești tu poate fi exact ce caută altcineva. Găsește-i locul potrivit." %}</p>
             </div>
-            {% endfor %}
-        </div>
-        
-        {% if recent_listings %}
-        <div class="view-all">
-            <a href="{% url 'listings:list' %}" class="btn btn-outline">{% trans "Vezi toate anunțurile" %}</a>
-        </div>
-        {% endif %}
-    </section>
-</div>
+            <aside class="hero-note">
+                <span class="hero-note__symbol" aria-hidden="true"><i class="fas fa-exchange-alt"></i></span>
+                <p>{% trans "Mai puțin uitat prin casă." %}<br><strong>{% trans "Mai mult folosit cu drag." %}</strong></p>
+                <a href="{% url 'listings:create' %}">{% trans "Pune un anunț gratuit" %}</a>
+            </aside>
+        </section>
+        <form class="discovery-search" method="get" action="{% url 'listings:list' %}" role="search">
+            <div class="discovery-search__field"><i class="fas fa-search" aria-hidden="true"></i><div><label for="home-search">{% trans "Ce cauți?" %}</label><input id="home-search" type="search" name="search" placeholder="{% trans 'O bicicletă, un fotoliu, un nou hobby…' %}" maxlength="200"></div></div>
+            <div class="discovery-search__field discovery-search__location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><div><label for="home-city">{% trans "Unde?" %}</label><input id="home-city" name="city" placeholder="{% trans 'Toată România' %}" maxlength="100"></div></div>
+            <button class="btn btn-primary" type="submit">{% trans "Caută anunțuri" %}</button>
+        </form>
+        <section class="market-categories" aria-labelledby="categories-title">
+            <div class="section-heading"><div><p class="eyebrow">{% trans "Începe de aici" %}</p><h2 id="categories-title">{% trans "Ce te interesează?" %}</h2></div><a class="text-link" href="{% url 'categories:category_list' %}">{% trans "Toate categoriile" %}</a></div>
+            <div class="market-category-grid">
+                {% for category in categories %}<a class="market-category" href="{{ category.get_absolute_url }}"><span class="market-category__icon"><i class="fas {{ category.icon|default:'fa-folder' }}" aria-hidden="true"></i></span><span class="market-category__name">{{ category.name }}</span><span class="market-category__count">{% blocktrans count counter=category.active_listings_count %}{{ counter }} anunț{% plural %}{{ counter }} anunțuri{% endblocktrans %}</span></a>
+                {% empty %}<p class="muted">{% trans "Categoriile vor apărea aici în curând." %}</p>{% endfor %}
+            </div>
+        </section>
+        {% if featured_listings %}<section class="market-section" aria-labelledby="featured-title"><div class="section-heading"><div><p class="eyebrow">{% trans "În prim-plan" %}</p><h2 id="featured-title">{% trans "Merită o privire" %}</h2></div><span class="section-caption">{% trans "Anunțuri promovate" %}</span></div><div class="listings-grid">{% for listing in featured_listings %}{% include 'partials/listing_card.html' %}{% endfor %}</div></section>{% endif %}
+        <section class="market-section" aria-labelledby="recent-title"><div class="section-heading"><div><p class="eyebrow">{% trans "Proaspăt adăugate" %}</p><h2 id="recent-title">{% trans "Descoperă ceva pe placul tău" %}</h2></div><a class="text-link" href="{% url 'listings:list' %}">{% trans "Vezi toate anunțurile" %}</a></div>
+            <div class="listings-grid">{% for listing in recent_listings %}{% include 'partials/listing_card.html' %}{% empty %}<div class="market-empty"><i class="far fa-comments" aria-hidden="true"></i><h3>{% trans "Lucrurile bune încep cu un anunț." %}</h3><p>{% trans "Ai ceva ce nu mai folosești? Poate cineva îl caută chiar acum." %}</p><a class="btn btn-primary" href="{% url 'listings:create' %}">{% trans "Publică primul anunț" %}</a></div>{% endfor %}</div>
+        </section>
+        <section class="sell-banner"><div><p class="eyebrow">{% trans "Fă loc pentru ce urmează" %}</p><h2>{% trans "Un nou început pentru lucrurile tale." %}</h2><p>{% trans "Fă câteva fotografii, adaugă detaliile și vorbește direct cu cei interesați." %}</p></div><a class="btn btn-primary" href="{% url 'listings:create' %}"><i class="fas fa-plus" aria-hidden="true"></i>{% trans "Adaugă un anunț" %}</a></section>
+        <div class="market-principles"><p><i class="far fa-comment" aria-hidden="true"></i><span>{% trans "Vorbești direct cu vânzătorul" %}</span></p><p><i class="fas fa-camera" aria-hidden="true"></i><span>{% trans "Publici simplu, cu fotografii" %}</span></p><p><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>{% trans "Descoperi lucruri în apropiere" %}</span></p></div>
+    </div>
 {% endblock %}
