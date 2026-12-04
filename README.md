@@ -128,6 +128,14 @@ Deployed on a self-managed VPS: systemd service (Gunicorn/ASGI over a unix socke
 
 Docker Compose (`docker-compose.yml`) is provided as an alternative bootstrap; the runbook lives in [`deploy/ops-runbook.md`](deploy/ops-runbook.md).
 
+## Security review
+
+The [2026-12-04 security review](docs/security/audit-2026-12-04.md) documents
+reproduced defects, fixes, validation evidence and remaining production gates.
+The [incident-response procedure](docs/security/incident-response.md) covers
+containment, revocation, recovery and communication. Production readiness still
+requires the operational checks recorded in the review.
+
 ## License
 
 [MIT](LICENSE)

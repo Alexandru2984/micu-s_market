@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "scope": "source and isolated tests; production not inspected or deployed",
+  "runtime": {
+    "python": "3.14.4",
+    "django": "6.0.11",
+    "pillow": "13.0.0",
+    "postgresql": "18"
+  },
+  "tests": {
+    "passed": 223,
+    "coverage_percent": 77.9,
+    "source": "exported staged snapshot",
+    "test_code_excluded": true
+  },
+  "dependency_advisories_before": [
+    {
+      "package": "pillow",
+      "version": "12.3.0",
+      "ids": [
+        "PYSEC-2026-4327",
+        "PYSEC-2026-4328",
+        "PYSEC-2026-4326",
+        "PYSEC-2026-4339",
+        "PYSEC-2026-4340",
+        "PYSEC-2026-4343",
+        "PYSEC-2026-4334",
+        "PYSEC-2026-4337",
+        "PYSEC-2026-4341",
+        "PYSEC-2026-4330",
+        "PYSEC-2026-4338",
+        "PYSEC-2026-4335",
+        "PYSEC-2026-4336",
+        "PYSEC-2026-4331",
+        "PYSEC-2026-4332",
+        "PYSEC-2026-4329",
+        "PYSEC-2026-4333",
+        "PYSEC-2026-4342",
+        "PYSEC-2026-4363",
+        "CVE-2026-112895",
+        "CVE-2026-112400",
+        "CVE-2026-112897",
+        "CVE-2026-112395",
+        "CVE-2026-112404",
+        "CVE-2026-112899",
+        "CVE-2026-112900",
+        "CVE-2026-112893",
+        "CVE-2026-112891",
+        "CVE-2026-112390",
+        "CVE-2026-112401",
+        "CVE-2026-112391",
+        "CVE-2026-112894",
+        "CVE-2026-112406",
+        "CVE-2026-112399",
+        "CVE-2026-112892",
+        "CVE-2026-112393",
+        "CVE-2026-96638",
+        "CVE-2026-96640",
+        "CVE-2026-96778",
+        "GHSA-78g4-xqwv-q3g8",
+        "CVE-2026-128067",
+        "CVE-2026-128066"
+      ]
+    }
+  ],
+  "dependency_advisories_after": 0,
+  "static_analysis": {
+    "bandit_application_findings": 0,
+    "ruff": "passed"
+  },
+  "history_pattern_scan": {
+    "text_blobs_scanned": 1164,
+    "commits": 219,
+    "rules": [
+      "aws_access_key",
+      "github_token",
+      "private_key",
+      "live_payment_key",
+      "slack_token"
+    ],
+    "findings": []
+  },
+  "browser": {
+    "viewport_widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "public_and_authenticated": true,
+    "uncaught_page_errors": 0,
+    "horizontal_overflow": false,
+    "large_png_upload": "passed"
+  },
+  "asgi_integration": {
+    "valid_session": "accepted",
+    "foreign_origin": "HTTP 403",
+    "anonymous": "HTTP 403"
+  },
+  "deployment_checks": "passed with explicit synthetic production settings",
+  "migration_drift": false,
+  "collected_static_files": 189,
+  "limitations": [
+    "no production configuration/runtime inspection",
+    "no provider credential rotation",
+    "no measured alert delivery or MTTD",
+    "no incident tabletop or current backup restore",
+    "targeted history signatures are not exhaustive secret detection",
+    "existing local quota/pooling changes excluded"
+  ]
+}
