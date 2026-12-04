@@ -7,6 +7,7 @@ class AuditEvent(models.Model):
         ("auth.login", "Login"),
         ("auth.logout", "Logout"),
         ("auth.login_failed", "Login eșuat"),
+        ("listing.created", "Anunț creat"),
         ("listing.report", "Raport anunț"),
         ("listing.risk_review_required", "Anunț trimis automat la moderare"),
         ("listing.moderation_approved", "Moderare anunț aprobată"),

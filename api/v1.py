@@ -18,7 +18,7 @@ from categories.models import Category
 from favorites.models import Favorite
 from listings.forms import ListingForm
 from listings.models import Listing
-from listings.moderation import apply_listing_risk_review
+from listings.services import ListingCreationQuotaExceeded, ListingCreationUnavailable, create_listing_for_user
 
 from .filters import filter_listing_queryset
 from .models import ApiKey
@@ -227,7 +227,7 @@ def get_listing(request, slug: str):
 
 @api.post(
     "/listings",
-    response={201: ListingDetailOut, 400: dict},
+    response={201: ListingDetailOut, 400: dict, 429: ErrorOut, 503: ErrorOut},
     auth=AUTH_ANY,
     throttle=[AuthRateThrottle(settings.API_WRITE_RATE)],
     tags=["listings"],
@@ -240,10 +240,12 @@ def create_listing(request, payload: ListingCreateIn):
     if not form.is_valid():
         return 400, {"errors": form.errors}
 
-    listing = form.save(commit=False)
-    listing.owner = request.auth
-    listing.save()
-    apply_listing_risk_review(listing, request.auth, request=request)
+    try:
+        listing = create_listing_for_user(form, request.auth, request=request, channel="api_v1")
+    except ListingCreationQuotaExceeded:
+        return 429, {"detail": "Listing creation limit reached, try again later"}
+    except ListingCreationUnavailable:
+        return 503, {"detail": "Listing creation temporarily unavailable"}
     return 201, _listing_detail(request, listing)
 
 

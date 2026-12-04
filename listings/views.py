@@ -24,6 +24,7 @@ from .forms import ListingForm, ListingImageForm, ListingImageFormSet, ListingRe
 from .models import Listing, ListingReport, ListingTransaction
 from .moderation import apply_listing_risk_review
 from .search import apply_listing_search, order_search_results
+from .services import ListingCreationQuotaExceeded, ListingCreationUnavailable, create_listing_for_user
 from .validation import parse_price_filter as _parse_price_filter
 
 logger = logging.getLogger(__name__)
@@ -294,13 +295,17 @@ def listing_create_view(request):
     """Create a new listing"""
     if request.method == 'POST':
         form = ListingForm(request.POST)
-        
+
         if form.is_valid():
-            listing = form.save(commit=False)
-            listing.owner = request.user
-            listing.save()
-            apply_listing_risk_review(listing, request.user, request=request)
-            
+            try:
+                listing = create_listing_for_user(form, request.user, request=request, channel="web")
+            except ListingCreationQuotaExceeded:
+                form.add_error(None, "Ai atins limita de anunțuri noi pe oră. Încearcă din nou mai târziu.")
+                return render(request, 'listings/create_simple.html', {'form': form, 'title': 'Adaugă anunț nou'}, status=429)
+            except ListingCreationUnavailable:
+                form.add_error(None, "Publicarea nu este disponibilă momentan. Încearcă din nou mai târziu.")
+                return render(request, 'listings/create_simple.html', {'form': form, 'title': 'Adaugă anunț nou'}, status=503)
+
             # Use the helper function
             process_images(request, listing)
 

@@ -11,7 +11,7 @@ from django_ratelimit.decorators import ratelimit
 from favorites.models import Favorite
 from listings.forms import ListingForm
 from listings.models import Listing
-from listings.moderation import apply_listing_risk_review
+from listings.services import ListingCreationQuotaExceeded, ListingCreationUnavailable, create_listing_for_user
 
 from .filters import filter_listing_queryset
 
@@ -20,7 +20,7 @@ def _json_body(request):
     if request.content_type == 'application/json':
         try:
             return json.loads(request.body.decode('utf-8') or '{}')
-        except (UnicodeDecodeError, json.JSONDecodeError):
+        except ValueError:
             return None
     return request.POST
 
@@ -133,42 +133,56 @@ def listing_detail_api(request, slug):
     return JsonResponse(_listing_detail(request, listing))
 
 
+def _quota_response():
+    return JsonResponse({'error': 'Listing creation limit reached, try again later'}, status=429)
+
+
 @require_POST
 @ratelimit(key='ip', rate=settings.API_WRITE_RATE, method='POST', block=True)
+@ratelimit(key='user_or_ip', rate=settings.API_WRITE_RATE, method='POST', block=True)
 def listing_create_api(request):
     auth_response = _auth_required(request)
     if auth_response:
         return auth_response
 
     payload = _json_body(request)
-    if payload is None:
+    if payload is None or not hasattr(payload, 'get'):
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
     form = ListingForm(payload)
     if not form.is_valid():
         return JsonResponse({'errors': form.errors}, status=400)
 
-    listing = form.save(commit=False)
-    listing.owner = request.user
-    listing.save()
-    apply_listing_risk_review(listing, request.user, request=request)
+    try:
+        listing = create_listing_for_user(form, request.user, request=request, channel="legacy_api")
+    except ListingCreationQuotaExceeded:
+        return _quota_response()
+    except ListingCreationUnavailable:
+        return JsonResponse({'error': 'Listing creation temporarily unavailable'}, status=503)
     return JsonResponse(_listing_detail(request, listing), status=201)
 
 
 @require_POST
 @ratelimit(key='ip', rate=settings.API_WRITE_RATE, method='POST', block=True)
+@ratelimit(key='user_or_ip', rate=settings.API_WRITE_RATE, method='POST', block=True)
 def favorite_toggle_api(request):
     auth_response = _auth_required(request)
     if auth_response:
         return auth_response
 
     payload = _json_body(request)
-    if payload is None:
+    if payload is None or not hasattr(payload, 'get'):
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
 
-    listing_id = payload.get('listing_id')
-    if not listing_id:
-        return JsonResponse({'error': 'listing_id is required'}, status=400)
+    raw_id = payload.get('listing_id')
+    if isinstance(raw_id, bool) or not isinstance(raw_id, (str, int)) or len(str(raw_id)) > 19:
+        return JsonResponse({'error': 'listing_id must be an integer'}, status=400)
+    try:
+        listing_id = int(raw_id)
+    except ValueError:
+        return JsonResponse({'error': 'listing_id must be an integer'}, status=400)
+    if not 0 < listing_id <= 2**63 - 1:
+        return JsonResponse({'error': 'listing_id must be an integer'}, status=400)
 
     listing = get_object_or_404(Listing, id=listing_id, status='active')
     if listing.owner == request.user:

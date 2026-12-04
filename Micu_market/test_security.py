@@ -75,6 +75,19 @@ class PublicInputSecurityTests(TestCase):
         self.assertFalse(user.api_keys.exists())
         self.assertFalse(Listing.objects.filter(owner=user).exists())
 
+    def test_legacy_api_rejects_malformed_bodies_and_non_integer_favorite_ids(self):
+        user = User.objects.create_user(username="invalid-json-user")
+        self.client.force_login(user)
+        for value in (True, None, [], {}, 1.5, float("inf"), float("nan"), "NaN", -1, 2**63, "9" * 5000):
+            with self.subTest(value=str(value)[:20]):
+                response = self.client.post(reverse("api:favorite_toggle"), json.dumps({"listing_id": value}), content_type="application/json")
+                self.assertEqual(response.status_code, 400)
+        for path in (reverse("api:favorite_toggle"), reverse("api:listing_create")):
+            for body in (b"9" * 5000, b"[]", b"null", b"true"):
+                with self.subTest(path=path, body=body[:20]):
+                    response = self.client.post(path, body, content_type="application/json")
+                    self.assertEqual(response.status_code, 400)
+
     def test_image_decode_failure_never_stores_the_raw_upload(self):
         with tempfile.TemporaryDirectory() as directory, override_settings(MEDIA_ROOT=directory):
             with patch("Micu_market.images.PilImage.open", side_effect=OSError("decode failed")):
