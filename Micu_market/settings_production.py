@@ -1,4 +1,5 @@
 # settings_production.py
+from .database import database_pool_options
 from .settings import *
 
 SENTRY_DSN = os.getenv('SENTRY_DSN', '')
@@ -81,10 +82,16 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASS'),
         'HOST': os.getenv('DB_HOST', 'localhost'),
         'PORT': os.getenv('DB_PORT', '5432'),
-        # Persistent connections (avoid the overhead of opening a new connection
-        # per request), with a health check before reuse.
-        'CONN_MAX_AGE': int(os.getenv('DB_CONN_MAX_AGE', '60')),
+        # Server-side connection pool (psycopg_pool). Under ASGI the ORM runs
+        # in threadpool threads; persistent per-thread connections (CONN_MAX_AGE)
+        # leak one idle connection per thread and exhaust Postgres, which is
+        # shared with the other apps on this VPS. The pool caps connections per
+        # process and reuses them across threads.
+        'CONN_MAX_AGE': 0,
         'CONN_HEALTH_CHECKS': True,
+        'OPTIONS': {
+            'pool': database_pool_options(),
+        },
     }
 }
 

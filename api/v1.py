@@ -8,17 +8,20 @@ new keys.
 """
 from django.conf import settings
 from django.core.paginator import Paginator
+from django.db import OperationalError
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI, Schema
 from ninja.errors import HttpError
 from ninja.security import HttpBearer, django_auth
 from ninja.throttling import AnonRateThrottle, AuthRateThrottle
+from psycopg_pool import PoolTimeout, TooManyRequests
 
 from categories.models import Category
 from favorites.models import Favorite
 from listings.forms import ListingForm
 from listings.models import Listing
 from listings.services import ListingCreationQuotaExceeded, ListingCreationUnavailable, create_listing_for_user
+from Micu_market.database import api_database_exception_handler
 
 from .filters import filter_listing_queryset
 from .models import ApiKey
@@ -51,6 +54,11 @@ api = NinjaAPI(
         AuthRateThrottle("300/m"),
     ],
 )
+
+# Ninja handles view exceptions internally, so register the same pool response
+# policy here as well as in Django's middleware.
+for database_exception in (OperationalError, PoolTimeout, TooManyRequests):
+    api.add_exception_handler(database_exception, api_database_exception_handler)
 
 AUTH_ANY = [ApiKeyBearer(), django_auth]
 

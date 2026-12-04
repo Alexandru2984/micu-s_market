@@ -2198,3 +2198,12 @@ msgid "%(counter)s anunț disponibil"
 msgid_plural "%(counter)s anunțuri disponibile"
 msgstr[0] "%(counter)s listing available"
 msgstr[1] "%(counter)s listings available"
+
+msgid "Serviciu ocupat"
+msgstr "Service busy"
+
+msgid "Revenim imediat."
+msgstr "We'll be right back."
+
+msgid "Site-ul este ocupat momentan. Încearcă din nou în câteva secunde."
+msgstr "The site is busy right now. Please try again in a few seconds."

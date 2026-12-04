@@ -96,6 +96,7 @@ MIDDLEWARE = [
     "Micu_market.observability.RequestIdMiddleware",
     "Micu_market.security.ClientIPMiddleware",
     "Micu_market.security.SecurityHeadersMiddleware",
+    "Micu_market.database.DatabasePoolMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "corsheaders.middleware.CorsMiddleware",

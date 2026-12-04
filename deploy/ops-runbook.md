@@ -17,6 +17,43 @@ Expected healthy response:
 
 Use this endpoint from uptime monitoring and internal deployment checks. It verifies that Django can reach PostgreSQL and the configured cache.
 
+## PostgreSQL connection budget
+
+Production uses a psycopg connection pool with persistent Django connections
+disabled. Settings are per process:
+
+| Variable | Default | Constraint |
+| --- | --- | --- |
+| `DB_POOL_MIN_SIZE` | 1 | At least zero, no greater than the maximum |
+| `DB_POOL_MAX_SIZE` | 4 | Positive |
+| `DB_POOL_MAX_WAITING` | 16 | Positive; zero/unbounded queues are rejected |
+| `DB_POOL_TIMEOUT` | 10 seconds | Finite and positive |
+
+Multiply the maximum by the Gunicorn worker count, then add separate allowances
+for job, email, migration, backup and other application processes. With the
+checked-in three-worker configuration, the web tier alone may use 12 connections.
+Leave PostgreSQL capacity for administration and recovery. Confirm the actual
+role/server limits before increasing any of these values.
+
+View-level pool exhaustion returns 503 with `Retry-After: 10`; clients should back
+off rather than retry in a tight loop. Alert on sustained capacity failures and
+inspect connection usage, slow queries, worker count and job overlap. Do not mask
+an underlying outage by increasing queue sizes. The anonymous 503 page does not
+need another database connection to render.
+
+After a release or worker reload, check `/healthz` and confirm there are no pool
+errors or worker restart loops. Gunicorn's preload/fork hooks must remain enabled
+so a child never inherits a live pool from the master process.
+
+## Listing creation quota
+
+`LISTING_CREATE_PER_HOUR` defaults to 10 public creations per account over a rolling
+hour, shared by the website and both APIs. A rejected request returns 429. Values
+at or below zero disable this shared allowance, while endpoint throttles remain.
+Keep `listing.created` audit events for at least one hour: the ledger preserves the
+allowance after deletion or moderation, and a missing creation record rolls back
+the operation with a retryable 503. Administrative imports are outside this quota.
+
 ## PostgreSQL backup
 
 Backups run as the dedicated service account and read only the split backup

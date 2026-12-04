@@ -19,15 +19,20 @@ from listings.models import Listing
 def healthcheck_view(request):
     database_ok = True
     try:
-        connections['default'].cursor().execute('SELECT 1')
+        with connections['default'].cursor() as cursor:
+            cursor.execute('SELECT 1')
     except Exception:
         database_ok = False
 
     cache_ok = True
     try:
         token = uuid.uuid4().hex
-        cache.set('healthcheck', token, 10)
-        cache_ok = cache.get('healthcheck') == token
+        probe_key = f'healthcheck:{token}'
+        cache.set(probe_key, token, 10)
+        try:
+            cache_ok = cache.get(probe_key) == token
+        finally:
+            cache.delete(probe_key)
     except Exception:
         cache_ok = False
 
