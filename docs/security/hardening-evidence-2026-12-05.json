@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-05",
+  "scope": "source and isolated PostgreSQL/Gunicorn tests; no production changes",
+  "tests_passed": 240,
+  "coverage_percent": 78.5,
+  "migration_drift": false,
+  "quota": {
+    "shared_surfaces": [
+      "web",
+      "legacy_api",
+      "api_v1"
+    ],
+    "atomic_per_account": true,
+    "deleted_creations_counted": true,
+    "creation_record_failure_rolls_back": true,
+    "key_rotation_cannot_bypass": true
+  },
+  "pool_integration": {
+    "gunicorn_workers": 3,
+    "preload_warmed_master_pool": true,
+    "pool_max_size_per_worker": 2,
+    "pool_max_waiting_per_worker": 4,
+    "concurrent_requests": 40,
+    "statuses": {
+      "200": 18,
+      "503": 22
+    },
+    "distinct_postgresql_backends": 6,
+    "recovery_health_checks_passed": 24
+  },
+  "health_probe_race": {
+    "previous_source_statuses": [
+      200,
+      503
+    ],
+    "fixed_source_statuses": [
+      200,
+      200
+    ]
+  },
+  "ruff": "passed",
+  "bandit_application_findings": 0,
+  "dependency_audit": "no known vulnerabilities",
+  "production_settings_check": "passed with synthetic settings",
+  "production_not_verified": [
+    "rollout",
+    "role/server connection limits",
+    "staff MFA enrollment",
+    "provider credential scope",
+    "alert delivery",
+    "backup restore",
+    "incident tabletop"
+  ]
+}

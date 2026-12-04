@@ -44,9 +44,57 @@ favorite identifiers, including booleans and non-finite numeric values.
   rows, logged deletions, invalid forms and rollback when the creation log fails.
 - Full suite after this phase: **234 tests passed** on isolated PostgreSQL.
 
+## Bounded PostgreSQL pools and overload responses
+
+ASGI production connections now use a psycopg pool with `CONN_MAX_AGE=0`, rather
+than persistent connections tied to request threads. This follows Django's
+[ASGI connection guidance](https://docs.djangoproject.com/en/6.0/topics/async/#queries-the-orm)
+and uses its [PostgreSQL pool integration](https://docs.djangoproject.com/en/6.0/ref/databases/#connection-pool).
+The required `psycopg[pool]` dependency is included in the release requirements.
+
+Defaults apply **per process**: minimum 1 connection, maximum 4, at most 16 waiting
+clients, and a 10-second acquisition deadline. Invalid sizes, an unbounded waiting
+queue, and zero/negative/non-finite deadlines fail configuration checks at startup.
+Budget every Gunicorn worker and background process separately; three web workers
+can consume up to 12 pooled connections in addition to jobs and other services.
+The existing Gunicorn fork hooks close master connections/pools and reset inherited
+pool state in children.
+
+Pool-capacity exceptions raised by views return HTTP 503 with `Retry-After: 10`
+and `Cache-Control: no-store`; the JSON APIs use a generic JSON message, and the
+website uses an anonymous error page that makes no further database query. Ninja's
+exception handling is registered explicitly, so its internal catch does not
+turn these failures into debug tracebacks. Other database errors are not
+reclassified as pool exhaustion. This control is not a general database outage
+handler: failures outside view handling can still use Django's ordinary errors.
+
+Overlapping health checks previously wrote different tokens to one shared cache
+key, which could make a healthy service report unavailable. Each probe now uses
+and removes its own key. A controlled concurrency test reproduced a 503 against
+the earlier source, then passed with the isolated probes.
+
+### Evidence
+
+- Full suite: **240 tests passed**, with **78.5% coverage**, excluding test files.
+- Native PostgreSQL pool tests verify connection and queue limits under eight
+  concurrent clients and a finite deadline while a connection is held.
+- HTTP tests cover direct and Django-wrapped pool exceptions on the website,
+  legacy API and v1 API, without another query or connection-detail disclosure.
+- A real Gunicorn/ASGI probe ran three workers with a deliberately warmed master
+  pool before forking. Test settings used a two-connection pool and four waiting
+  clients per worker. Of 40 simultaneous slow-query requests, 18 succeeded and 22
+  received retryable 503 responses. Exactly six distinct database backends were
+  used, and all 24 subsequent health checks succeeded. The stress endpoint existed
+  only in a disposable local configuration and is not shipped with the app.
+- Dependency audit and application Bandit scan are clean. Production system checks,
+  migration consistency, dependency compatibility and static collection pass.
+
+Machine-readable summary: [follow-up evidence](hardening-evidence-2026-12-05.json).
+Operational settings and capacity budgeting: [operations runbook](../../deploy/ops-runbook.md).
+
 ## Production status
 
-**Verdict: MITIGATE THEN SHIP.** The source-level quota defect is closed; actual
+**Verdict: MITIGATE THEN SHIP.** The source-level quota and pool defects are closed; actual
 rollout, staff MFA enrollment, provider permissions, alert delivery, restore tests
 and the incident tabletop remain to be verified as described in the original
 review. No current production user count, measured MTTD or annual-loss figure is
