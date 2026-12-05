@@ -10,6 +10,7 @@ from django.test import Client, TransactionTestCase
 from django.urls import reverse
 
 from .mfa import SESSION_KEY
+from .mfa_crypto import decrypt_secret
 
 
 class StaffMFATests(TransactionTestCase):
@@ -125,7 +126,7 @@ class StaffMFATests(TransactionTestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn("no-store", response.headers["Cache-Control"])
-        secret = self.client.session["mfa.totp.secret"]
+        secret = decrypt_secret(self.client.session["mfa.totp.secret"])
         response = self.client.post(url, {"code": self.code(secret)})
         self.assertEqual(response.status_code, 302)
         self.assertIn(SESSION_KEY, self.client.session)

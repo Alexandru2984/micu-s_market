@@ -360,6 +360,8 @@ ACCOUNT_EMAIL_CONFIRMATION_HMAC = True
 MFA_SUPPORTED_TYPES = ['totp', 'recovery_codes']
 MFA_TOTP_ISSUER = "Micu's Market"
 MFA_ADAPTER = "accounts.adapters.StaffMFAAdapter"
+MFA_FORMS = {"activate_totp": "accounts.mfa_forms.EncryptedActivateTOTPForm"}
+MFA_ENCRYPTION_KEYS = _split_env("MFA_ENCRYPTION_KEYS")
 ACCOUNT_REAUTHENTICATION_REQUIRED = True
 STAFF_MFA_MAX_AGE = 30 * 60
 

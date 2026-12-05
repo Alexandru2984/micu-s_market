@@ -156,4 +156,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run deploy checks
-        run: python manage.py check --deploy --settings=Micu_market.settings_production
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          from cryptography.fernet import Fernet
+          os.environ["MFA_ENCRYPTION_KEYS"] = Fernet.generate_key().decode("ascii")
+          subprocess.run(["python", "manage.py", "check", "--deploy", "--settings=Micu_market.settings_production"], check=True)
+          PY

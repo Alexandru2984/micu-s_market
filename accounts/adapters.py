@@ -6,6 +6,8 @@ from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
 from django.contrib.auth.models import User
 
+from .mfa_crypto import decrypt_secret, encrypt_secret
+
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def generate_unique_username(self, txts, regex=None):
@@ -43,6 +45,12 @@ class CustomAccountAdapter(DefaultAccountAdapter):
 
 
 class StaffMFAAdapter(DefaultMFAAdapter):
+    def encrypt(self, text):
+        return encrypt_secret(text)
+
+    def decrypt(self, encrypted_text):
+        return decrypt_secret(encrypted_text)
+
     def can_delete_authenticator(self, authenticator):
         if not super().can_delete_authenticator(authenticator):
             return False
