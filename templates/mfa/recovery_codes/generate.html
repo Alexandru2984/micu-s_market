@@ -1,0 +1,5 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Generează coduri de recuperare" %}{% endblock %}
+{% block mfa_intro %}<p>{% trans "Codurile vechi vor înceta să funcționeze. Salvează noul set înainte să închizi pagina." %}</p>{% endblock %}
+{% block mfa_content %}{% include "mfa/code_form.html" %}{% endblock %}

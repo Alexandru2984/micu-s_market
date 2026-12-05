@@ -1,0 +1,7 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Confirmă accesul administrativ" %}{% endblock %}
+{% block mfa_content %}
+    <p>{% trans "Confirmă identitatea înainte să continui. După confirmare, revino la pagină și trimite din nou formularul." %}</p>
+    <a class="btn btn-primary" href="{{ mfa_url }}">{% trans "Continuă verificarea" %}</a>
+{% endblock %}

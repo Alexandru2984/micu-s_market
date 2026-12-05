@@ -2,6 +2,8 @@
 import re
 
 from allauth.account.adapter import DefaultAccountAdapter
+from allauth.mfa.adapter import DefaultMFAAdapter
+from allauth.mfa.models import Authenticator
 from django.contrib.auth.models import User
 
 
@@ -38,3 +40,14 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         if hasattr(user, 'email') and user.email:
             username = self.generate_unique_username([user.email])
             user.username = username
+
+
+class StaffMFAAdapter(DefaultMFAAdapter):
+    def can_delete_authenticator(self, authenticator):
+        if not super().can_delete_authenticator(authenticator):
+            return False
+        if authenticator.user.is_staff and authenticator.type != Authenticator.Type.RECOVERY_CODES:
+            return Authenticator.objects.filter(
+                user_id=authenticator.user_id,
+            ).exclude(pk=authenticator.pk).exclude(type=Authenticator.Type.RECOVERY_CODES).exists()
+        return True

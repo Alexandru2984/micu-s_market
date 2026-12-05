@@ -1,0 +1,10 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Codurile tale de recuperare" %}{% endblock %}
+{% block mfa_intro %}<p>{% trans "Păstrează-le într-un loc sigur, separat de telefon. Fiecare cod poate fi folosit o singură dată." %}</p>{% endblock %}
+{% block mfa_content %}
+    {% if can_view_codes %}<ul class="mfa-recovery-codes">{% for code in unused_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>{% else %}<p>{% trans "Codurile nu mai sunt afișate. Poți genera un set nou." %}</p>{% endif %}
+    {% if can_download_codes %}<p><a class="btn btn-primary" href="{% url 'mfa_download_recovery_codes' %}">{% trans "Descarcă codurile" %}</a></p>{% endif %}
+    {% if can_generate_codes %}<p><a class="text-link" href="{% url 'mfa_generate_recovery_codes' %}">{% trans "Generează coduri noi" %}</a></p>{% endif %}
+    <p><a class="text-link" href="{% url 'mfa_index' %}">{% trans "Înapoi la securitatea contului" %}</a></p>
+{% endblock %}

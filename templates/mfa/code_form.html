@@ -1,0 +1,14 @@
+{% load i18n %}
+<form method="post" class="auth-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        <div class="form-group">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+            {% if field.help_text %}<p class="form-text">{{ field.help_text }}</p>{% endif %}
+        </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">{% trans "Confirmă" %}</button>
+</form>

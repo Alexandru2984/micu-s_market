@@ -8,6 +8,24 @@
     flex: 1;
 }
 
+.mfa-container {
+    width: min(100% - 2rem, 560px);
+    margin: 3rem auto 5rem;
+}
+
+.mfa-container .auth-card > p { margin-block: 1rem; }
+.mfa-container input { width: 100%; min-height: 48px; }
+.mfa-container .errorlist { color: var(--danger); margin-block: .5rem; }
+.mfa-qr { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; background: white; }
+.mfa-manual { margin-block: 1.5rem; overflow-wrap: anywhere; }
+.mfa-manual summary { cursor: pointer; }
+.mfa-recovery-codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; padding: 1.5rem; background: var(--surface-2); }
+
+@media (max-width: 480px) {
+    .mfa-container .auth-card { padding: 1.25rem; }
+    .mfa-recovery-codes { grid-template-columns: 1fr; }
+}
+
 .auth-simple-header {
     display: flex;
     align-items: center;

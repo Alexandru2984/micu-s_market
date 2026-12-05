@@ -1,6 +1,6 @@
 argon2-cffi==25.1.0
 Django==6.0.11
-django-allauth==65.18.0
+django-allauth==65.23.0
 qrcode==8.2
 fido2==2.2.1
 django-cors-headers==4.9.0

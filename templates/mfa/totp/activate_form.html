@@ -1,0 +1,9 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Activează autentificarea în doi pași" %}{% endblock %}
+{% block mfa_intro %}<p>{% trans "Scanează codul cu aplicația ta de autentificare, apoi introdu codul afișat. Pentru administratori, acest pas este obligatoriu." %}</p>{% endblock %}
+{% block mfa_content %}
+    <img class="mfa-qr" src="{{ totp_svg_data_uri }}" alt="{% trans 'Cod QR pentru aplicația de autentificare' %}" width="240" height="240">
+    <details class="mfa-manual"><summary>{% trans "Nu poți scana codul?" %}</summary><p>{% trans "Introdu manual această cheie în aplicație:" %}</p><code>{{ form.secret }}</code></details>
+    {% include "mfa/code_form.html" %}
+{% endblock %}

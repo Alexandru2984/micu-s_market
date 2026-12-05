@@ -1,0 +1,13 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Autentificare în doi pași" %}{% endblock %}
+{% block mfa_content %}
+    {% if authenticators.totp %}
+        <p>{% trans "Aplicația de autentificare este activă." %}</p>
+        {% if not request.user.is_staff %}<p><a class="text-link" href="{% url 'mfa_deactivate_totp' %}">{% trans "Dezactivează aplicația" %}</a></p>{% endif %}
+        <p><a class="btn btn-primary" href="{% url 'mfa_view_recovery_codes' %}">{% trans "Coduri de recuperare" %}</a></p>
+    {% else %}
+        <p>{% trans "Adaugă un pas de verificare pentru a-ți proteja contul." %}</p>
+        <a class="btn btn-primary" href="{% url 'mfa_activate_totp' %}">{% trans "Configurează aplicația" %}</a>
+    {% endif %}
+{% endblock %}

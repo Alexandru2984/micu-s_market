@@ -1,0 +1,5 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Confirmă că ești tu" %}{% endblock %}
+{% block mfa_intro %}<p>{% trans "Introdu un cod din aplicația de autentificare sau un cod de recuperare nefolosit." %}</p>{% endblock %}
+{% block mfa_content %}{% include "mfa/code_form.html" %}{% endblock %}

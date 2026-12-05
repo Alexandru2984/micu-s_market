@@ -1,0 +1,5 @@
+{% extends "mfa/base.html" %}
+{% load i18n %}
+{% block mfa_title %}{% trans "Dezactivează aplicația de autentificare" %}{% endblock %}
+{% block mfa_intro %}<p>{% trans "Conturile de administrator trebuie să păstreze un factor de autentificare activ." %}</p>{% endblock %}
+{% block mfa_content %}{% include "mfa/code_form.html" %}{% endblock %}

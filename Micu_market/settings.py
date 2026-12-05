@@ -106,6 +106,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",  # allauth middleware
+    "accounts.middleware.StaffMFAMiddleware",
 ]
 
 ROOT_URLCONF = "Micu_market.urls"
@@ -207,6 +208,8 @@ RATELIMIT_USE_CACHE = os.getenv("RATELIMIT_USE_CACHE", "default")
 # Dedicated Redis DB (/2) to avoid clashing with cache/ratelimit. For dev without
 # Redis, the in-memory layer can be forced with CHANNELS_IN_MEMORY=1.
 CHANNELS_REDIS_URL = os.getenv("CHANNELS_REDIS_URL", "redis://127.0.0.1:6379/2")
+WEBSOCKET_CONNECTION_LIMIT = 256
+WEBSOCKET_USER_CONNECTION_LIMIT = 8
 if os.getenv("CHANNELS_IN_MEMORY") == "1":
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 else:
@@ -347,9 +350,12 @@ ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 3
 ACCOUNT_EMAIL_CONFIRMATION_HMAC = True
 
 # MFA / 2FA (allauth.mfa) — TOTP + recovery codes. Webauthn is disabled
-# (webauthn needs the fido2 package). Opt-in: users enable it from their account.
+# (webauthn needs the fido2 package). Mandatory for staff administration.
 MFA_SUPPORTED_TYPES = ['totp', 'recovery_codes']
 MFA_TOTP_ISSUER = "Micu's Market"
+MFA_ADAPTER = "accounts.adapters.StaffMFAAdapter"
+ACCOUNT_REAUTHENTICATION_REQUIRED = True
+STAFF_MFA_MAX_AGE = 30 * 60
 
 # Login/logout settings
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True

@@ -1,0 +1,15 @@
+{% extends "base_auth.html" %}
+{% load i18n %}
+{% block title %}{% trans "Securitatea contului" %} — Micu's Market{% endblock %}
+{% block content %}
+    <div class="mfa-container">
+        <section class="auth-card">
+            <header class="auth-header">
+                <p class="eyebrow">{% trans "Contul tău" %}</p>
+                <h1>{% block mfa_title %}{% trans "Securitatea contului" %}{% endblock %}</h1>
+                {% block mfa_intro %}{% endblock %}
+            </header>
+            {% block mfa_content %}{% endblock %}
+        </section>
+    </div>
+{% endblock %}
