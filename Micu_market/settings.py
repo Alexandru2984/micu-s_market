@@ -216,7 +216,13 @@ else:
     CHANNEL_LAYERS = {
         "default": {
             "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {"hosts": [CHANNELS_REDIS_URL]},
+            "CONFIG": {"hosts": [{
+                "address": CHANNELS_REDIS_URL,
+                # channels-redis blocks for five seconds while waiting for an
+                # event. redis-py 8's five-second socket default races that wait.
+                "socket_timeout": 10,
+                "socket_connect_timeout": 1,
+            }]},
         }
     }
 API_READ_RATE = os.getenv("API_READ_RATE", "120/m")

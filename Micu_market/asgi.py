@@ -19,12 +19,13 @@ from channels.security.websocket import AllowedHostsOriginValidator  # noqa: E40
 
 import chat.routing  # noqa: E402
 import notifications.routing  # noqa: E402
+from Micu_market.websocket import WebSocketBudgetMiddleware  # noqa: E402
 
 websocket_urlpatterns = chat.routing.websocket_urlpatterns + notifications.routing.websocket_urlpatterns
 
 application = ProtocolTypeRouter({
     "http": django_asgi_app,
     "websocket": AllowedHostsOriginValidator(
-        AuthMiddlewareStack(URLRouter(websocket_urlpatterns))
+        AuthMiddlewareStack(WebSocketBudgetMiddleware(URLRouter(websocket_urlpatterns)))
     ),
 })

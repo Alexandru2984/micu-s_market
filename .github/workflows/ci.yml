@@ -28,6 +28,15 @@ jobs:
           - "3.14"
 
     services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
       postgres:
         image: postgres:17
         env:
@@ -48,6 +57,7 @@ jobs:
       DJANGO_ALLOWED_HOSTS: 127.0.0.1,localhost,testserver
       CSRF_TRUSTED_ORIGINS: https://market.micutu.com
       EMAIL_BACKEND: django.core.mail.backends.locmem.EmailBackend
+      WEBSOCKET_TEST_REDIS_URL: redis://127.0.0.1:6379/15
       DB_NAME: micu_market
       DB_USER: postgres
       DB_PASS: postgres
