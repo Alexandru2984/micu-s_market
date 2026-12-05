@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-05",
+  "scope": "source and isolated PostgreSQL/Redis/Gunicorn/browser checks; no production changes",
+  "tests_passed": 266,
+  "coverage_percent": 79.5,
+  "runtime": "Python 3.14.4",
+  "allauth_version": "65.23.0",
+  "staff_mfa": {
+    "required_for": [
+      "admin",
+      "staff_dashboard_views"
+    ],
+    "freshness_seconds": 1800,
+    "session_bound": true,
+    "primary_factor_changes_revoke_proof": true,
+    "password_only_recovery_access": false,
+    "unsafe_request_replay": false,
+    "actual_login_and_enrollment_tested": true
+  },
+  "websocket_production_defaults": {
+    "total_connections": 256,
+    "connections_per_account": 8,
+    "lease_seconds": 90,
+    "heartbeat_seconds": 30,
+    "max_lifetime_seconds": 3600,
+    "max_message_bytes": 65536,
+    "transport_queue_messages": 4,
+    "compression": false,
+    "incoming_messages_per_10_seconds_per_connection": 120,
+    "channel_layer_socket_timeout_seconds": 10
+  },
+  "websocket_live_test": {
+    "gunicorn_workers": 3,
+    "test_total_limit": 12,
+    "test_account_limit": 3,
+    "anonymous": 403,
+    "foreign_origin": 403,
+    "per_user": {
+      "attempts": 24,
+      "accepted": 3,
+      "rejected": 21
+    },
+    "compression_negotiated": false,
+    "global": {
+      "attempts": 15,
+      "accepted": 12,
+      "rejected": 3
+    },
+    "oversize": 1009,
+    "fragmented": 1009,
+    "binary": 1003,
+    "frame_flood": 4429,
+    "idle_revocation": {
+      "code": 4403,
+      "seconds": 30.0
+    },
+    "leases_after_cleanup": 0
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "responsive_private_page_checks": 12,
+    "enrollment_and_admin_access": "passed",
+    "javascript_errors": 0,
+    "horizontal_overflow": false,
+    "mobile_screenshot_visually_inspected": true
+  },
+  "redis_idle_read": {
+    "previous_close_after_seconds": 5,
+    "previous_close_code": 1013,
+    "channel_receive_after_five_seconds": "passed",
+    "fixed_idle_session_revocation": "passed"
+  },
+  "ruff": "passed",
+  "bandit_application_findings": 0,
+  "dependency_advisories": 0,
+  "migration_drift": false,
+  "production_settings_check": "passed with synthetic settings",
+  "production_not_verified": [
+    "rollout",
+    "actual staff enrollment and recovery custody",
+    "MFA-secret database/backup protection",
+    "proxy and Redis capacity",
+    "provider credential scope",
+    "alert delivery",
+    "backup restore",
+    "incident tabletop",
+    "attachment malware handling"
+  ]
+}

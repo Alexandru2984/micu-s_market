@@ -134,6 +134,8 @@ The [2026-12-04 security review](docs/security/audit-2026-12-04.md) documents
 reproduced defects, fixes, validation evidence and remaining production gates.
 The [December 5 follow-up](docs/security/hardening-2026-12-05.md) closes shared
 creation-quota races and validates bounded PostgreSQL pools under load.
+The [MFA/WebSocket follow-up](docs/security/mfa-websocket-2026-12-05.md) adds
+mandatory recent staff MFA, shared connection budgets and transport limits.
 The [incident-response procedure](docs/security/incident-response.md) covers
 containment, revocation, recovery and communication. Production readiness still
 requires the operational checks recorded in the review.

@@ -295,6 +295,38 @@ curl -fsS https://mta-sts.micutu.com/.well-known/mta-sts.txt
 
 The initial MTA-STS policy is `mode: testing` with a one-day `max_age`. Move to `mode: enforce` and a longer `max_age` only after TLS-RPT reports show no inbound delivery failures.
 
+## Staff MFA and WebSocket admission
+
+The [MFA/WebSocket review](../docs/security/mfa-websocket-2026-12-05.md) records
+the implementation, isolated integration results and remaining rollout gates.
+Staff must have a verified email, an enrolled factor and MFA confirmed within
+30 minutes to use admin/staff dashboards. Password-only sessions cannot read or
+regenerate recovery codes after enrollment. Enroll through the account security
+page and store recovery codes separately. There is no password-only staff bypass.
+Do not delete the final factor as a recovery shortcut; follow an independently
+verified, logged operator recovery procedure.
+
+Keep `Micu_market.workers.BoundedUvicornWorker` in the Gunicorn configuration:
+64 KiB messages, four-message queue, compression disabled. Other ASGI launchers
+need equivalent transport settings. Both socket routes share the same Redis
+budgets: 256 total / 8 per account, 90-second leases renewed every 30 seconds,
+120 incoming messages per 10-second connection window and one-hour lifetime.
+The total is shared across workers, not multiplied by their number.
+
+Use the same private `CHANNELS_REDIS_URL` for all workers. Size Redis client and
+memory limits for these sockets plus channel/cache/job usage. Leases must not be
+evicted or independently cleared while sockets are active. A failed/missing
+lease closes the socket; clients can reconnect subject to available capacity.
+Keep the channel-layer socket timeout above its five-second blocking read;
+the configured ten-second timeout prevents redis-py 8 from closing idle sockets.
+
+Alert on sustained `websocket_budget_unavailable` and
+`websocket_budget_release_failed` events and unexpected handshake rejection
+increases; verify alert delivery to the responsible operator. Socket close codes:
+4401 unauthenticated, 4403 revoked/forbidden, 4429 allowance exceeded, 1003 binary
+input, 1009 oversized payload, 1013 unavailable lease/dependency or expired
+connection lifetime. A rejected pre-upgrade handshake uses HTTP 403.
+
 ## Cloudflare/origin checks
 
 - Cloudflare SSL/TLS mode: `Full (strict)`.

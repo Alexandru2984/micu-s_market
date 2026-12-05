@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-05
 
+Subsequent phase: [mandatory staff MFA and WebSocket budgets](mfa-websocket-2026-12-05.md).
+
 This continues the [December 4 review](audit-2026-12-04.md). It reviews and
 integrates the previously pending quota and connection-pool changes rather than
 treating their presence in a local working tree as a deployed control. Production
