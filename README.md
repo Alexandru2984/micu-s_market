@@ -145,6 +145,8 @@ The [MFA/WebSocket follow-up](docs/security/mfa-websocket-2026-12-05.md) adds
 mandatory recent staff MFA, shared connection budgets and transport limits.
 The [MFA encryption review](docs/security/mfa-encryption-2026-12-05.md) covers
 dedicated keys, conversion/rotation and compatible release rollback.
+The [production deployment record](docs/security/deployment-2026-12-05.md) records
+the deployed source, backup/restore rehearsal and live verification results.
 The [incident-response procedure](docs/security/incident-response.md) covers
 containment, revocation, recovery and communication. Production readiness still
 requires the operational checks recorded in the review.
