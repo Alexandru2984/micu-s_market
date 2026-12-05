@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$SOURCE_ROOT/scripts/lib_mfa_storage.sh"
+
 TARGET_RELEASE="${1:-}"
 DEPLOY_ROOT="${DEPLOY_ROOT:-/opt/micu-market}"
 RELEASES="$DEPLOY_ROOT/releases"
@@ -36,6 +39,10 @@ if ! sudo test -d "$target/venv" || ! sudo test -f "$target/manage.py"; then
 fi
 
 previous="$(sudo readlink -f "$CURRENT")"
+if ! mfa_storage_compatible "$previous" "$target"; then
+  echo "Refusing rollback to an incompatible MFA storage version. Use an encryption-aware release and verify its keys." >&2
+  exit 2
+fi
 STAGED_LINK="$DEPLOY_ROOT/.rollback-$(basename "$target")"
 sudo ln -s "$target" "$STAGED_LINK"
 sudo mv -Tf "$STAGED_LINK" "$CURRENT"

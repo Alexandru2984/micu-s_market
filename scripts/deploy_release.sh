@@ -3,6 +3,7 @@
 set -Eeuo pipefail
 
 SOURCE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$SOURCE_ROOT/scripts/lib_mfa_storage.sh"
 DEPLOY_ROOT="${DEPLOY_ROOT:-/opt/micu-market}"
 RELEASES="$DEPLOY_ROOT/releases"
 CURRENT="$DEPLOY_ROOT/current"
@@ -101,6 +102,7 @@ sudo -u postgres psql -X -v ON_ERROR_STOP=1 \
   --variable="backup_role=$BACKUP_ROLE" \
   --file "$release/deploy/postgres/runtime-privileges.sql"
 run_django "$APP_CONFIG" collectstatic --noinput --clear --settings=Micu_market.settings_production
+run_django "$APP_CONFIG" encrypt_mfa_secrets --check --settings=Micu_market.settings_production
 run_django "$APP_CONFIG" doctor --settings=Micu_market.settings_production
 sudo chown -R root:root "$release"
 sudo chmod -R a-w,go+rX "$release"
@@ -136,14 +138,15 @@ if [[ "$healthy" == "1" && "$RUN_PUBLIC_SMOKE" == "1" ]]; then
 fi
 
 if [[ "$healthy" != "1" ]]; then
-  echo "Deployment failed; restoring the previous release." >&2
-  if [[ -n "$PREVIOUS" ]]; then
+  echo "Deployment failed; checking the previous release." >&2
+  if [[ -n "$PREVIOUS" ]] && mfa_storage_compatible "$release" "$PREVIOUS"; then
     STAGED_LINK="$DEPLOY_ROOT/.rollback-$release_id"
     sudo ln -s "$PREVIOUS" "$STAGED_LINK"
     sudo mv -Tf "$STAGED_LINK" "$CURRENT"
     STAGED_LINK=""
     sudo systemctl restart "$SERVICE_NAME" || true
   else
+    echo "No compatible previous MFA storage version; keeping the service stopped for operator recovery." >&2
     sudo systemctl stop "$SERVICE_NAME" || true
   fi
   sudo journalctl -u "$SERVICE_NAME" -n 50 --no-pager
