@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-05
 
+Subsequent phase: [encrypted MFA storage and conversion](mfa-encryption-2026-12-05.md).
+
 This continues the [initial audit](audit-2026-12-04.md) and the
 [quota/database review](hardening-2026-12-05.md). Changes were tested against
 disposable PostgreSQL 18 and Redis 8 instances with synthetic accounts. These
@@ -121,9 +123,10 @@ restoration and incident response remain operational gates.
    keep recovery codes outside the phone. Existing password-only sessions will
    be denied administration. There is no password-only administrative fallback.
    Lost-factor recovery needs an independently verified, logged operator process.
-3. Review database/backup access and encryption. The current allauth adapter
-   retains its default MFA-secret storage behavior; this change does not add
-   application-level encryption of stored authenticator secrets.
+3. Review database/backup access and encryption. The subsequent
+   [encryption phase](mfa-encryption-2026-12-05.md) replaces the default plaintext
+   adapter and adds explicit conversion/rotation. Actual key custody, conversion
+   and historical backup protection remain production requirements.
 4. Size the 256-socket budget, Redis clients and memory against the VPS, proxies,
    jobs and database pools. Redis must be private and its lease keys must not be
    independently cleared/evicted while active sockets depend on them. A Redis

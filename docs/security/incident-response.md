@@ -22,8 +22,8 @@ clean administrative host and out-of-band access to hosting/provider accounts.
 - Restrict public access at the edge/origin and stop affected application/jobs
   when necessary. Preserve logs before rebuilding; do not erase evidence.
 - Disable compromised accounts. Revoke their sessions and API keys. Current
-  WebSockets recheck authorization/session state at the next event; do not rely
-  on closing a browser tab to revoke server-side access.
+  WebSockets recheck authorization/session state on events and every 30 seconds
+  while idle; do not rely on closing a browser tab to revoke server-side access.
 - A password change invalidates Django-authenticated sessions, but personal API
   keys remain separately revocable and must also be reviewed.
 - If application signing secrets are exposed, invalidate affected sessions and
@@ -46,6 +46,15 @@ Do not assume runtime compromise exposed root-only backup credentials; establish
 actual permissions. Likewise, do not assume separation worked without evidence.
 Review provider activity and persistence mechanisms, not just local configuration.
 Use separate least-privilege application, migration and backup identities.
+
+For MFA-key or factor exposure, use the
+[MFA encryption procedure](../../deploy/ops-runbook.md#mfa-encryption-keys-and-conversion)
+from a clean environment. Re-encrypting stored data preserves the same underlying
+factor secrets and recovery codes; replace exposed factors/codes and revoke
+affected sessions/API keys as well. If the problem is key loss or corruption,
+recover the correct key through independently verified custody; do not disable
+MFA or accept plaintext as a workaround. Keep decryption keys needed for retained
+backups separately protected. Use an encryption-aware recovery release.
 
 ## Assess impact and notification duties
 

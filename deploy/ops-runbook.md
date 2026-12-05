@@ -127,7 +127,8 @@ The deploy always archives committed `HEAD`; local tracked or untracked changes
 are reported and excluded. It builds a versioned virtualenv under
 `/opt/micu-market/releases/`, runs production checks and migrations, publishes
 the root-owned release with an atomic symlink, and restores the prior symlink if
-the local health or smoke check fails.
+the local health or smoke check fails and its MFA storage format is compatible.
+If the prior format is incompatible, it stops the service for operator recovery.
 
 External service checks for the active release:
 
@@ -294,6 +295,68 @@ curl -fsS https://mta-sts.micutu.com/.well-known/mta-sts.txt
 ```
 
 The initial MTA-STS policy is `mode: testing` with a one-day `max_age`. Move to `mode: enforce` and a longer `max_age` only after TLS-RPT reports show no inbound delivery failures.
+
+## MFA encryption keys and conversion
+
+`MFA_ENCRYPTION_KEYS` is required for every Django process. Provision 1–5
+comma-separated Fernet keys in the protected application environment and in the
+environment used by the migration/release commands. The first key encrypts; the
+remaining keys only decrypt. Use a distinct key from `DJANGO_SECRET_KEY` and its
+fallbacks. Never generate a new production key on every startup.
+
+Generate a key in a trusted, private administrative environment:
+
+```bash
+python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode("ascii"))'
+```
+
+Treat the output as a secret. Store it in root-owned mode-600 application/migration
+configuration, with independent protected recovery custody. Do not put keys in
+Git, a command-line argument, build output or the database backup environment.
+Database dumps and their decryption keys must have separate access boundaries.
+
+For initial conversion or a key change, use a planned maintenance window:
+
+1. Prepare a reviewed, root-owned candidate release and its required configuration.
+   Preserve a protected pre-conversion backup and verify recovery access to its
+   keys. Stop the web service and relevant jobs/timers that can write MFA data;
+   legacy workers cannot read newly encrypted records.
+2. Run the following with the candidate virtualenv, production settings and the
+   protected application environment. `MFA_RELEASE` must identify that reviewed
+   candidate, not an arbitrary writable checkout. The default invocation is a
+   dry run; `--apply` is the explicit transactional write.
+
+```bash
+"$MFA_RELEASE/venv/bin/python" "$MFA_RELEASE/manage.py" encrypt_mfa_secrets --settings=Micu_market.settings_production
+"$MFA_RELEASE/venv/bin/python" "$MFA_RELEASE/manage.py" encrypt_mfa_secrets --apply --settings=Micu_market.settings_production
+"$MFA_RELEASE/venv/bin/python" "$MFA_RELEASE/manage.py" encrypt_mfa_secrets --check --settings=Micu_market.settings_production
+```
+
+3. If validation fails, resolve key custody or record integrity before restarting;
+   the failed command commits no row changes. Do not replace/erase MFA records as
+   a workaround. Keep the key ring fixed during conversion.
+4. Publish/start the encryption-aware release through the normal release process.
+   Both that script and Compose enforce `--check`. Test a staff login and recovery
+   flow, then resume jobs/timers and exercise alert delivery. Primary-factor
+   rewrites require staff to confirm MFA again. Reload unfinished setup pages.
+
+For rotation, prepend the new key and retain the old key while converting. After
+`--apply` and `--check` pass, verify actual TOTP/recovery authentication before
+retiring the old key from the active ring. Retain separately protected old keys
+for any retained encrypted backups. A restore without its corresponding key can
+make those factors unusable. Test this in an isolated restore environment.
+
+Storage format `1` releases can roll back only to compatible-format releases.
+The updated rollback script rejects a legacy target before changing symlinks.
+Automatic recovery stops the service if only an incompatible target is available.
+Prepare an encryption-aware recovery release; an old rollback script lacks this
+guard. Do not downgrade data back to plaintext to make legacy code work.
+
+Alert on `mfa_secret_unreadable` and startup/conversion failures. Wrong keys and
+corrupt values deny MFA without logging the secret. Historical plaintext backups
+still need protection/retention handling. If factor secrets were exposed, replace
+the factors and recovery codes; re-encrypting them does not revoke stolen copies.
+See the [review and evidence](../docs/security/mfa-encryption-2026-12-05.md).
 
 ## Staff MFA and WebSocket admission
 

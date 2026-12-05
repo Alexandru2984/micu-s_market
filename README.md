@@ -57,7 +57,7 @@ Things worth reading the source for:
 
 ## Features
 
-- **Auth & security** — email-only login with mandatory verification (django-allauth), optional 2FA (TOTP + recovery codes), Argon2 hashing, granular rate limits on login/signup/email, configurable admin URL, strict CSP + security headers, Cloudflare real-IP restoration.
+- **Auth & security** — email-only login with mandatory verification (django-allauth), 2FA required for administration (optional for ordinary accounts), encrypted MFA secrets, Argon2 hashing, granular rate limits on login/signup/email, configurable admin URL, strict CSP + security headers, Cloudflare real-IP restoration.
 - **Listings** — hierarchical categories, up to 10 images per listing (server-side Pillow validation + optimization), price/city/county filters, featured/promotion states with expiry, view counters with cooldown.
 - **Search** — Postgres full-text + trigram, relevance sorting, saved searches.
 - **Chat** — live messages, typing indicator, read receipts (✓✓), secure file attachments, unread counters pushed over a notifications WebSocket.
@@ -104,13 +104,20 @@ git clone https://github.com/Alexandru2984/micu-s_market.git && cd micu-s_market
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
-cp .env.example .env   # fill in at least: DJANGO_SECRET_KEY, DB_*, CHANNELS_IN_MEMORY=1
+cp .env.example .env   # configure Django, DB, Redis and MFA_ENCRYPTION_KEYS before starting
 
 python manage.py migrate
 python populate_categories_script.py   # optional: default categories
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+Generate a persistent, separate MFA key with
+`python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode("ascii"))'`
+and save it as `MFA_ENCRYPTION_KEYS` in the private local environment. Existing
+installations must follow the [conversion procedure](deploy/ops-runbook.md#mfa-encryption-keys-and-conversion)
+before using this release; normal MFA rejects legacy plaintext values. Automated
+test settings supply their own ephemeral key and do not require a production key.
 
 ### Tests & linting
 
@@ -136,6 +143,8 @@ The [December 5 follow-up](docs/security/hardening-2026-12-05.md) closes shared
 creation-quota races and validates bounded PostgreSQL pools under load.
 The [MFA/WebSocket follow-up](docs/security/mfa-websocket-2026-12-05.md) adds
 mandatory recent staff MFA, shared connection budgets and transport limits.
+The [MFA encryption review](docs/security/mfa-encryption-2026-12-05.md) covers
+dedicated keys, conversion/rotation and compatible release rollback.
 The [incident-response procedure](docs/security/incident-response.md) covers
 containment, revocation, recovery and communication. Production readiness still
 requires the operational checks recorded in the review.

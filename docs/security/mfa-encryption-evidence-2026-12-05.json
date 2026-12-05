@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-05",
+  "scope": "source, isolated PostgreSQL/Redis, CLI conversion, Gunicorn/browser and simulated rollback checks; no production changes",
+  "source_commits": [
+    "c081a29",
+    "c20338e"
+  ],
+  "tests_passed": 290,
+  "new_encryption_tests": 21,
+  "new_rollback_tests": 3,
+  "coverage_percent": 80.0,
+  "runtime": "Python 3.14.4",
+  "mfa_encryption": {
+    "library": "cryptography Fernet/MultiFernet",
+    "format": "mfa:v1:",
+    "dedicated_key_ring_required": true,
+    "key_ring_limit": 5,
+    "django_key_fallback": false,
+    "runtime_plaintext_fallback": false,
+    "encrypted_fields": [
+      "totp.secret",
+      "recovery_codes.seed",
+      "recovery_codes.migrated_codes[]",
+      "pending_setup_session_secret"
+    ],
+    "wrong_key_and_tamper": "generic denial, no secret in output"
+  },
+  "conversion": {
+    "default": "dry run",
+    "apply": "row locks and one atomic transaction",
+    "check": "nonzero exit if conversion or rekey required",
+    "legacy_cli_authenticators_scanned": 2,
+    "legacy_cli_authenticators_converted": 2,
+    "remaining_after_apply": 0,
+    "converted_staff_authentication": "passed",
+    "recovery_code_state_preserved": true,
+    "concurrent_consumption_serialized": true,
+    "rollback_on_error": true,
+    "current_key_idempotent": true,
+    "old_key_retirement_tested": true,
+    "rekey_requires_new_staff_confirmation": true
+  },
+  "release": {
+    "mfa_storage_version": 1,
+    "release_and_compose_conversion_gate": true,
+    "manual_rollback": "incompatible format rejected before symlink change",
+    "automatic_failure_recovery": "shared compatibility check; incompatible previous release keeps service stopped",
+    "shell_tests": "disposable directories and simulated privilege/service commands"
+  },
+  "browser": {
+    "fresh_enrollment_and_admin_access": "passed against three Gunicorn workers",
+    "responsive_checks": 12,
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "javascript_errors": 0,
+    "horizontal_overflow": false
+  },
+  "ruff": "passed",
+  "bandit_application_findings": 0,
+  "dependency_advisories": 0,
+  "dependency_compatibility": "passed",
+  "migration_drift": false,
+  "production_settings_check": "passed with synthetic keys/settings",
+  "shell_syntax": "passed",
+  "yaml_syntax": "passed",
+  "production_not_verified": [
+    "key provisioning and independent recovery custody",
+    "actual database conversion",
+    "staff enrollment and recovery-code custody",
+    "historical backup protection",
+    "restore with corresponding keys",
+    "alert delivery",
+    "incident tabletop",
+    "provider scopes",
+    "attachment malware handling"
+  ]
+}
