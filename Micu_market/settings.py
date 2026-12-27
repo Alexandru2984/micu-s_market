@@ -208,6 +208,8 @@ RATELIMIT_USE_CACHE = os.getenv("RATELIMIT_USE_CACHE", "default")
 # Dedicated Redis DB (/2) to avoid clashing with cache/ratelimit. For dev without
 # Redis, the in-memory layer can be forced with CHANNELS_IN_MEMORY=1.
 CHANNELS_REDIS_URL = os.getenv("CHANNELS_REDIS_URL", "redis://127.0.0.1:6379/2")
+# Every Redis key starts with this namespace, which the Redis ACL enforces.
+REDIS_NAMESPACE = "micumarket"
 WEBSOCKET_CONNECTION_LIMIT = 256
 WEBSOCKET_USER_CONNECTION_LIMIT = 8
 if os.getenv("CHANNELS_IN_MEMORY") == "1":
@@ -216,7 +218,8 @@ else:
     CHANNEL_LAYERS = {
         "default": {
             "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {"hosts": [{
+            # channels-redis appends channel names directly to the prefix.
+            "CONFIG": {"prefix": f"{REDIS_NAMESPACE}:asgi:", "hosts": [{
                 "address": CHANNELS_REDIS_URL,
                 # channels-redis blocks for five seconds while waiting for an
                 # event. redis-py 8's five-second socket default races that wait.
