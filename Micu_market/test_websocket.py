@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from asgiref.testing import ApplicationCommunicator
 from channels_redis.core import RedisChannelLayer
+from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 from redis.exceptions import ConnectionError
 
@@ -135,7 +136,7 @@ class RedisConnectionLeaseTests(SimpleTestCase):
 
         config = copy.deepcopy(base_settings.CHANNEL_LAYERS["default"]["CONFIG"])
         config["hosts"][0]["address"] = os.environ["WEBSOCKET_TEST_REDIS_URL"]
-        config["prefix"] = f"test:channel:{uuid.uuid4().hex}"
+        config["prefix"] = f"{base_settings.REDIS_NAMESPACE}:test:channel:{uuid.uuid4().hex}:"
         layer = RedisChannelLayer(**config)
         channel = await layer.new_channel()
         waiting = asyncio.create_task(layer.receive(channel))
@@ -149,7 +150,7 @@ class RedisConnectionLeaseTests(SimpleTestCase):
             await layer.flush()
 
     async def leases(self, users):
-        namespace = f"test:ws:{uuid.uuid4().hex}"
+        namespace = f"{settings.REDIS_NAMESPACE}:test:ws:{uuid.uuid4().hex}"
         leases = []
         for user in users:
             lease = ConnectionLease(user)

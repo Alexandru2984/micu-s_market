@@ -58,7 +58,10 @@ return 1
 class ConnectionLease:
     def __init__(self, user_id):
         self.client = Redis.from_url(settings.CHANNELS_REDIS_URL, socket_connect_timeout=1, socket_timeout=1)
-        self.keys = ("micu:ws:connections", f"micu:ws:user:{user_id}")
+        self.keys = (
+            f"{settings.REDIS_NAMESPACE}:ws:connections",
+            f"{settings.REDIS_NAMESPACE}:ws:user:{user_id}",
+        )
         self.token = uuid.uuid4().hex
 
     async def acquire(self):

@@ -376,7 +376,9 @@ budgets: 256 total / 8 per account, 90-second leases renewed every 30 seconds,
 120 incoming messages per 10-second connection window and one-hour lifetime.
 The total is shared across workers, not multiplied by their number.
 
-Use the same private `CHANNELS_REDIS_URL` for all workers. Size Redis client and
+Use the same private `CHANNELS_REDIS_URL` for all workers. Every key (cache,
+channel layer, socket leases) starts with `micumarket:`; the production Redis
+ACL user is limited to that pattern, so new keys must keep the prefix. Size Redis client and
 memory limits for these sockets plus channel/cache/job usage. Leases must not be
 evicted or independently cleared while sockets are active. A failed/missing
 lease closes the socket; clients can reconnect subject to available capacity.

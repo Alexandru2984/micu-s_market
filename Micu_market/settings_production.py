@@ -100,6 +100,9 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
         'LOCATION': REDIS_URL,
+        # Redis is shared between applications; its ACL only lets this one
+        # touch keys under this namespace.
+        'KEY_PREFIX': REDIS_NAMESPACE,
     }
 }
 RATELIMIT_USE_CACHE = os.getenv('RATELIMIT_USE_CACHE', 'default')
