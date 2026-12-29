@@ -13,8 +13,7 @@ EnvironmentFile=/etc/micu-market/app.env
 Environment=DJANGO_SETTINGS_MODULE=Micu_market.settings_production
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
-ExecStartPre=/opt/micu-market/current/venv/bin/python /opt/micu-market/current/manage.py enqueue_periodic_jobs --settings=Micu_market.settings_production
-ExecStart=/opt/micu-market/current/venv/bin/python /opt/micu-market/current/manage.py run_jobs --limit 50 --settings=Micu_market.settings_production
+ExecStart=/opt/micu-market/current/venv/bin/python /opt/micu-market/current/manage.py run_jobs --enqueue-periodic --limit 50 --settings=Micu_market.settings_production
 TimeoutStartSec=5min
 
 NoNewPrivileges=true
