@@ -1,6 +1,7 @@
 import socket
 import uuid
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
 from jobs.models import BackgroundJob
@@ -13,8 +14,16 @@ class Command(BaseCommand):
         parser.add_argument("--limit", type=int, default=10)
         parser.add_argument("--worker-id", default="")
         parser.add_argument("--recover-stale-minutes", type=int, default=30)
+        parser.add_argument(
+            "--enqueue-periodic",
+            action="store_true",
+            help="Pune întâi în coadă joburile periodice, în același proces.",
+        )
 
     def handle(self, *args, **options):
+        if options["enqueue_periodic"]:
+            call_command("enqueue_periodic_jobs", stdout=self.stdout, stderr=self.stderr)
+
         worker_id = options["worker_id"] or f"{socket.gethostname()}:{uuid.uuid4()}"
         recovered = BackgroundJob.recover_stale(options["recover_stale_minutes"])
         if recovered:

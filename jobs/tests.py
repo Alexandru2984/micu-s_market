@@ -91,3 +91,23 @@ class BackgroundJobTests(TestCase):
             BackgroundJob.objects.filter(name="notifications.send_pending_emails").count(),
             1,
         )
+
+    def test_run_jobs_can_enqueue_and_run_periodic_jobs_in_one_process(self):
+        notification = Notification.objects.create(
+            recipient=self.user,
+            notification_type="new_message",
+            title="Mesaj nou",
+            message="Ai primit un mesaj.",
+        )
+
+        call_command("run_jobs", limit=50, stdout=StringIO())
+        self.assertFalse(BackgroundJob.objects.exists())
+
+        out = StringIO()
+        call_command("run_jobs", enqueue_periodic=True, limit=50, stdout=out)
+
+        notification.refresh_from_db()
+        self.assertTrue(notification.is_emailed)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Periodic jobs queued: 1", out.getvalue())
+        self.assertIn("Jobs processed: 1", out.getvalue())
